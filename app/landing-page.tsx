@@ -23,7 +23,7 @@ const budgets = [
   "I DON'T have the finances to invest in myself.",
 ];
 type ApplicationData = { firstName: string; lastName: string; email: string; phone: string; instagram: string; challenge: string; importance: string; budget: string };
-const calendarUrl = process.env.NEXT_PUBLIC_CALENDAR_URL || "https://cal.com/";
+const calendarUrl = process.env.NEXT_PUBLIC_CALENDAR_URL || "https://calendly.com/don-ramith7/30min";
 const calendarEmbedUrl = new URL(calendarUrl);
 const usesCalendly = ["calendly.com", "www.calendly.com"].includes(calendarEmbedUrl.hostname);
 if (usesCalendly) calendarEmbedUrl.searchParams.set("hide_event_type_details", "1");
@@ -81,6 +81,13 @@ function BookingCalendar() {
   const container = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [loadingTimedOut, setLoadingTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (ready || failed) return;
+    const timeout = window.setTimeout(() => setLoadingTimedOut(true), 15000);
+    return () => window.clearTimeout(timeout);
+  }, [ready, failed]);
 
   useEffect(() => {
     if (!usesCalendly) return;
@@ -102,8 +109,9 @@ function BookingCalendar() {
     if (frame) { frame.title = "Book your strategy session"; frame.loading = "eager"; }
   }
 
-  return <div className="calendar-shell" aria-busy={!ready && !failed}>
-    {!ready && <div className="calendar-loading" role="status" aria-live="polite">
+  const loading = !ready && !failed && !loadingTimedOut;
+  return <div className="calendar-shell" aria-busy={loading}>
+    {(loading || failed) && <div className="calendar-loading" role="status" aria-live="polite">
       {!failed && <span className="calendar-spinner" aria-hidden="true" />}
       <strong>{failed ? "Calendar unavailable" : "Calendar loading"}</strong>
       <p>{failed ? "Use the link above to open the calendar and choose your time." : "Finding available times for your strategy call…"}</p>
