@@ -332,8 +332,9 @@ export function LandingPage() {
       <div className="my-story-copy">
         <p className="section-index">MY STORY</p>
         <h2>Hi, I’m <em>Ramith.</em></h2>
-        <p>I’m a Sri Lankan who grew up as a minority in Switzerland, and I was never the tallest guy in the room. I played tennis at a high level, and between training and online school there was no room for a social life. At 19 that dream ended, and I realised I had no idea how to connect with women.</p>
-        <p>So I became obsessed. For years I invested my time, my energy and my money into this one skill. I read everything I could find, learned from mentors, and went out to practise again and again. I studied every detail of attraction, conversation and social dynamics until I understood why things work, not just what to do.</p>
+        <p>I’m a Sri Lankan who grew up as a minority in Switzerland, and I was never the tallest guy in the room. I played tennis at a high level, and for years it was my whole life. Between training and online school, my social life simply didn’t exist.</p>
+        <p>At 19, that dream ended. And when I looked up, I realised how far behind I was. Guys my age had years of experience with people and with women. I had almost none. I didn’t know how to hold a real conversation, let alone attract a woman I liked.</p>
+        <p>That feeling of being so far behind became my motivation. I became obsessed with getting better with women and with people. For years I invested my time, my energy and my money into it. I read everything I could find, learned from mentors, and went out to practise again and again, until I understood why things work, not just what to do.</p>
         <p>It changed far more than my dating life. I became more confident everywhere, more charismatic with people, someone others genuinely want to be around. And I proved to myself that <strong>skill beats looks.</strong></p>
         <p>Then I put it all together into one method: The Charisma Ladder. Since 2019 I’ve used it to coach men around the world, one on one, online and in person.</p>
         <button className="primary" onClick={() => setApply(true)}>Apply for coaching <Arrow /></button>
