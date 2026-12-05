@@ -56,7 +56,7 @@ const fitItems = [
 const notFitItems = [
   "You’re looking for clever lines, dating profile tips or quick tricks",
   "You want results without doing the challenges",
-  "You can’t commit to going out at least two to three times a week",
+  "You can’t commit to going out at least three times a week",
   "You expect confidence without some discomfort",
   "You’re not ready to invest in yourself right now",
 ];
@@ -66,7 +66,7 @@ const howItWorks = [
   { title: "Level up", description: "Your next challenge is one step higher. Each skill builds on the last, week after week, until it becomes second nature." },
   { title: "Choose from abundance", description: "Women are no longer the problem. You choose the woman you want and the relationship you want, and you never settle for less than you deserve." },
 ];
-const ladderSkills = ["Approaching with confidence", "Knowing what to say", "Leading the interaction", "Making it flirty", "Building attraction and tension", "Turning chats into dates"];
+const ladderSkills = ["Approaching with confidence", "Knowing what to say", "Keeping the conversation flowing", "Making it flirty", "Leading the interaction", "Building attraction and tension", "Body language and presence", "Getting her number", "Texting that leads to dates", "And more"];
 const transformRows = [
   ["Waiting for luck", "Creating your own options"],
   ["Freezing when you see her", "Approaching with calm confidence"],
@@ -76,10 +76,10 @@ const transformRows = [
   ["Staying in the wrong relationship", "Never settling for less than you deserve"],
 ];
 const faqs = [
-  ["Will this work if I’m not tall, not white or not conventionally good looking?","Yes. I’m Sri Lankan, I’m not the tallest, and I started from zero.\n\nAttraction comes from how you make her feel: your confidence, your presence, the way you lead. Those are skills, and skills can be learned. Skill beats looks."],
-  ["How is this different from YouTube, books or courses?","Information isn’t what’s missing. Most men already know more theory than they use. What makes the difference is the right challenge at the right time, and a precise analysis of what happened.\n\nYears of my own trial and error, and coaching men since 2019, taught me how to set a challenge that stretches you without overwhelming you. Then we take apart every detail of what happened, and you get specific, personal feedback you won’t find in any video or book."],
-  ["How much time do I need to commit?","Real progress needs real practice. Plan for one call a week, and going out at least two to three times a week for your challenges. Anything less and progress won’t be steady.\n\nIt’s designed to fit around a demanding career: evenings, weekends and places you already go."],
-  ["I’ve tried a course or a coach before. Why would this be different?","Most programs hand you information and leave you alone with it. Here every challenge is built for you, and every week we look at what actually happened and adjust. You’re never guessing what to do next."],
+  ["Will this work if I’m not tall, not white or not conventionally good looking?","Yes. I’m a Sri Lankan who grew up as a minority, I’m not the tallest guy in the room, and I started from zero.\n\nAttraction comes from how you make her feel: your confidence, your presence, the way you lead. Those are skills, and skills can be learned. Skill beats looks."],
+  ["How is this different from YouTube, books or courses?","Information isn’t what’s missing. Most men already know more theory than they use. What makes the difference is the right challenge at the right time, and a precise analysis of what happened.\n\nYears of my own trial and error, and coaching since 2019, taught me how to set a challenge that stretches you without overwhelming you. Then we take apart every detail of what happened, and you get specific, personal feedback week after week. That’s what fast tracks your results, and no book, video or course can give you that."],
+  ["How much time do I need to commit?","Real progress needs real practice. Plan for one call a week, and going out at least three times a week for your challenges, around 30 minutes each time. That’s all it takes, as long as you stay consistent. Anything less and progress won’t be steady.\n\nIt’s designed to fit around a demanding career: evenings, weekends and places you already go."],
+  ["I’ve tried a course or a coach before. Why would this be different?","Most programs give you information and general advice, but very little personal support. Here everything is built around you. Every challenge is designed for where you are, and every week we look at what actually happened and adjust. You have personal guidance the whole way, so you’re never guessing what to do next."],
   ["Does online mentorship work as well as in person?","Yes. You complete the challenges in your own city, and we break them down together on our weekly call. Between calls you have direct access to me."],
   ["I’m introverted, or I’m older. Is it too late for me?","No. Introverts often become excellent conversationalists once the fear is gone, and age brings the calm and direction women value. The Charisma Ladder starts exactly where you are, at your pace."],
   ["Is this about pickup lines or becoming a player?","No. No scripts, no tricks, no manipulation. You learn to be confident and charismatic as yourself. Whether you want a relationship or simply more options, the choice becomes yours."],
@@ -305,12 +305,12 @@ export function LandingPage() {
 
     <section className="content testimonials" id="testimonials"><motion.div className="content-head" {...reveal}><p className="section-index">CLIENT STORIES</p><h2>Men who were<br/><em>where you are.</em></h2></motion.div>
       <div className="testimonial-toolbar"><p>Real clients, in their own words. Swipe or use the arrows.</p><div className="testimonial-controls"><button type="button" onClick={() => slideTestimonials(-1)} aria-label="Previous testimonial">←</button><button type="button" onClick={() => slideTestimonials(1)} aria-label="Next testimonial">→</button></div></div>
-      <div className="testimonial-track" ref={testimonialTrack}>{testimonials.map((file, index) => <motion.article className="testimonial-video" key={file} initial={reduce ? false : { opacity: 0, x: 60 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: .3 }} transition={{ duration: .8, ease, delay: index * .1 }}>
+      <div className="testimonial-track" ref={testimonialTrack}>{testimonials.map((file, index) => <article className="testimonial-video" key={file}>
         {/* Captions can be added once transcripts are available. */}
         {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
         <video controls playsInline preload="metadata" onPlay={event => pauseOtherTestimonials(event.currentTarget)}><source src={`/testimonials/${file}`} type="video/mp4" />Your browser does not support HTML video.</video>
         <div><span>CLIENT STORY</span><b>{String(index + 1).padStart(2, "0")} / {String(testimonials.length).padStart(2, "0")}</b></div>
-      </motion.article>)}</div>
+      </article>)}</div>
     </section>
 
     <section className="outcomes" aria-labelledby="pain-title">
@@ -342,7 +342,7 @@ export function LandingPage() {
 
     <section className="how-section" id="method">
       <motion.div className="how-head" {...reveal}><p className="section-index">MY METHOD</p><h2>The Charisma Ladder</h2><TitleRule /><p>One challenge a week, built for exactly where you are. A ladder for every part of the game:</p>
-        <div className="ladder-skills">{ladderSkills.map((skill, index) => <motion.span key={skill} initial={reduce ? false : { opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: .6, ease, delay: .2 + index * .07 }}>{skill}</motion.span>)}</div>
+        <div className="ladder-skills">{ladderSkills.map((skill, index) => <motion.span key={skill} className={skill === "And more" ? "skill-more" : undefined} initial={reduce ? false : { opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: .6, ease, delay: .2 + index * .07 }}>{skill}</motion.span>)}</div>
       </motion.div>
       <Ladder />
     </section>

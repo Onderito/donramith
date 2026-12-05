@@ -91,3 +91,5 @@ button:disabled{cursor:not-allowed}
 .final-cta .primary{box-shadow:0 0 0 1px var(--accent),0 0 46px rgba(var(--accent-rgb),.38)}
 @media(prefers-reduced-motion:reduce){.primary:after{display:none}}
 @media(max-width:800px){.way-badge{top:26px;right:24px}}
+
+.ladder-skills span.skill-more{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.6);font-weight:600}
