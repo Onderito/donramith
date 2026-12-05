@@ -220,7 +220,7 @@ function BookingCalendar() {
   </div>;
 }
 
-function Application({ open, close }: { open: boolean; close: () => void }) {
+function Application({ open, started, close }: { open: boolean; started: boolean; close: () => void }) {
   const reduce = useReducedMotion();
   const [step, setStep] = useState(0);
   const [data, setData] = useState(initialForm);
@@ -294,7 +294,7 @@ function Application({ open, close }: { open: boolean; close: () => void }) {
             <p>Choose a time below to finish booking your call.</p>
           </div>
           <a className="calendar-fallback" href={calendarUrl} target="_blank" rel="noreferrer">Open calendar in a new tab <Arrow /></a>
-          <BookingCalendar />
+          {started && <BookingCalendar />}
         </div>
       </motion.div>
     </motion.div>
@@ -303,6 +303,8 @@ function Application({ open, close }: { open: boolean; close: () => void }) {
 
 export function LandingPage() {
   const [apply, setApply] = useState(false);
+  const [applyStarted, setApplyStarted] = useState(false);
+  const openApply = () => { setApplyStarted(true); setApply(true); };
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const testimonialTrack = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
@@ -316,12 +318,12 @@ export function LandingPage() {
   return <main>
     <SmoothScroll />
     <ScrollProgress />
-    <nav><a className="wordmark" href="#top">DON <i>RAMITH</i></a><div className="nav-links"><a href="#method">The method</a><a href="#testimonials">Testimonials</a><a href="#faq">FAQ</a><button onClick={() => setApply(true)}>Apply now <Arrow /></button></div></nav>
+    <nav><a className="wordmark" href="#top">DON <i>RAMITH</i></a><div className="nav-links"><a href="#method">The method</a><a href="#testimonials">Testimonials</a><a href="#faq">FAQ</a><button onClick={openApply}>Apply now <Arrow /></button></div></nav>
     <section className="hero" id="top">
       <div className="hero-copy">
-        <h1>{[<>Confident at work.</>, <>Frozen around</>, <em key="w">women?</em>].map((line, i) => <span className="hero-line" key={i}><motion.span initial={reduce ? false : { y: "110%" }} animate={{ y: "0%" }} transition={{ duration: 1.1, ease, delay: .15 + i * .13 }}>{line}</motion.span></span>)}</h1>
-        <motion.p className="lede" initial={reduce ? false : { opacity: 0, y: 18, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: .9, ease, delay: .7 }}>Skill beats looks. I help successful men build the confidence and charisma to match their professional success. The result is abundance: the freedom to choose the right partner instead of settling. One-on-one mentorship, online or in person.</motion.p>
-        <motion.div className="hero-actions" initial={reduce ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .9, ease, delay: .9 }}><button className="primary" onClick={() => setApply(true)}>Apply for coaching <Arrow /></button></motion.div>
+        <h1><span className="hero-line"><span>Confident at work.</span></span><span className="hero-line"><span>Frozen around</span></span><span className="hero-line"><span><em>women?</em></span></span></h1>
+        <p className="lede hero-fade">Skill beats looks. I help successful men build the confidence and charisma to match their professional success. The result is abundance: the freedom to choose the right partner instead of settling. One-on-one mentorship, online or in person.</p>
+        <div className="hero-actions hero-fade hero-fade-late"><button className="primary" onClick={openApply}>Apply for coaching <Arrow /></button></div>
       </div>
     </section>
 
@@ -338,7 +340,7 @@ export function LandingPage() {
       <div className="testimonial-track" ref={testimonialTrack}>{testimonials.map((file, index) => <article className="testimonial-video" key={file}>
         {/* Captions can be added once transcripts are available. */}
         {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-        <video controls playsInline preload="metadata" onPlay={event => pauseOtherTestimonials(event.currentTarget)}><source src={`/testimonials/${file}`} type="video/mp4" />Your browser does not support HTML video.</video>
+        <video controls playsInline preload="none" poster={`/testimonials/${file.replace(".mp4", ".jpg")}`} onPlay={event => pauseOtherTestimonials(event.currentTarget)}><source src={`/testimonials/${file}`} type="video/mp4" />Your browser does not support HTML video.</video>
         <div><span>CLIENT STORY</span><b>{String(index + 1).padStart(2, "0")} / {String(testimonials.length).padStart(2, "0")}</b></div>
       </article>)}</div>
     </section>
@@ -367,7 +369,7 @@ export function LandingPage() {
         <p>That feeling of being so far behind became my motivation. I became obsessed with getting better with women and with people. For years I invested my time, my energy and my money into it. I read everything I could find, learned from mentors, and went out to practise again and again, until I understood why things work, not just what to do.</p>
         <p>It changed far more than my dating life. I became more confident everywhere, more charismatic with people, someone others genuinely want to be around. And I proved to myself that <strong>skill beats looks.</strong></p>
         <p>Then I put it all together into one method: The Charisma Ladder. Since 2019 I’ve used it to coach men around the world, one on one, online and in person.</p>
-        <button className="primary" onClick={() => setApply(true)}>Apply for coaching <Arrow /></button>
+        <button className="primary" onClick={openApply}>Apply for coaching <Arrow /></button>
       </div>
     </motion.section>
 
@@ -427,8 +429,8 @@ export function LandingPage() {
 
     <section className="faq" id="faq"><motion.div className="faq-head" {...reveal}><p className="section-index">FAQ</p><h2>Frequently asked<br/><em>questions.</em></h2></motion.div><div className="faq-list">{faqs.map(([question,answer],i)=><motion.div className={`faq-item${openFaq === i ? " open" : ""}`} key={question} {...reveal} transition={{ duration:.4, delay:i*.05 }}><button className="faq-question" type="button" aria-expanded={openFaq === i} aria-controls={`faq-answer-${i}`} onClick={() => setOpenFaq(openFaq === i ? null : i)}><span>{question}</span><b aria-hidden="true">+</b></button><div className="faq-answer-shell"><button id={`faq-answer-${i}`} className="faq-answer" type="button" tabIndex={openFaq === i ? 0 : -1} onClick={() => setOpenFaq(null)}><span>{answer.split("\n\n").map((paragraph, index) => <Fragment key={paragraph}>{index > 0 && <><br/><br/></>}{paragraph}</Fragment>)}</span></button></div></motion.div>)}</div></section>
 
-    <section className="final-cta"><motion.div {...reveal}><h2>A few months<br/><em>from now...</em></h2><p className="final-cta-copy">You’ll either wish you had started today, or be grateful you did.</p><p className="final-cta-note">Limited spots available each month.</p><button className="primary" onClick={() => setApply(true)}>Apply for 1-on-1 coaching <Arrow /></button></motion.div></section>
+    <section className="final-cta"><motion.div {...reveal}><h2>A few months<br/><em>from now...</em></h2><p className="final-cta-copy">You’ll either wish you had started today, or be grateful you did.</p><p className="final-cta-note">Limited spots available each month.</p><button className="primary" onClick={openApply}>Apply for 1-on-1 coaching <Arrow /></button></motion.div></section>
     <footer><a className="wordmark" href="#top">DON <i>RAMITH</i></a><p>SKILL BEATS LOOKS · CHOOSE FROM ABUNDANCE</p><div role="navigation" aria-label="Social links"><a href="https://www.instagram.com/donramith/" target="_blank" rel="noreferrer">Instagram</a><a href="https://youtube.com/@donramith?sub_confirmation=1" target="_blank" rel="noreferrer">YouTube</a><span>© 2026</span></div></footer>
-    <Application open={apply} close={() => setApply(false)} />
+    <Application open={apply} started={applyStarted} close={() => setApply(false)} />
   </main>;
 }
