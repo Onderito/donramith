@@ -6,7 +6,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Don Ramith | Confidence & Charisma Coach",
   description:
-    "Confident at work, but freeze around women? Skill beats looks. 1-on-1 coaching with Ramith, online or in person in Bali.",
+    "Confident at work, but freeze around women? Skill beats looks. One-on-one mentorship with Ramith, online or in person.",
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",

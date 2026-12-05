@@ -71,3 +71,13 @@ button:disabled{cursor:not-allowed}
 @media(max-width:800px){.calendar-loading{padding:64px 20px 28px;gap:12px}.calendar-loading strong{font-size:16px}.calendar-loading p{font-size:13px}.calendar-spinner{width:24px;height:24px}}
 @media(prefers-reduced-motion:reduce){.calendar-spinner{animation:none}}
 @media(max-width:800px){.calendar-embed{height:600px}}
+
+.hero-line{display:block;overflow:hidden;padding-bottom:.07em}.hero-line>span{display:block}
+.how-section{overflow:hidden}.how-head .section-index{margin-bottom:18px}
+.ladder-skills{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:760px;margin:26px auto 0}
+.ladder-skills span{padding:10px 16px;border-radius:999px;font-size:14px;color:var(--text);background:rgba(var(--accent-rgb),.07);box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.35)}
+.ladder-progress{position:absolute;z-index:0;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:var(--accent);transform-origin:top;box-shadow:0 0 18px rgba(var(--accent-rgb),.55)}
+.how-card .how-kicker{margin:0 0 12px;font-size:11px;font-weight:600;letter-spacing:.18em;color:var(--accent)}
+.how-step-top .how-card{box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.45),0 0 60px rgba(var(--accent-rgb),.12)}
+.how-step-top .how-number{background:var(--accent);color:#0b0c0e}.how-number svg{width:24px;height:24px}
+@media(max-width:800px){.ladder-progress{left:25px}.ladder-skills span{font-size:13px;padding:9px 14px}}
