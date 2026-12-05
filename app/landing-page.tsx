@@ -38,26 +38,26 @@ const painPoints = [
   { Icon: Briefcase, title: "Confident at work. Not with her.", description: "You lead meetings and make high stakes decisions. Yet around a woman you’re drawn to, you go quiet and doubt every word." },
   { Icon: MessageSquare, title: "Conversations that go nowhere", description: "When you do talk, it stays polite and safe. Small talk, then nothing. Or straight into the friend zone." },
   { Icon: BookOpen, title: "You know the theory", description: "You’ve watched the videos and read the books. You know what to do. You just don’t do it when it counts." },
-  { Icon: Dices, title: "Luck, not choice", description: "The women in your life so far came through luck. School, friends, an app match. You’ve never truly chosen." },
+  { Icon: Dices, title: "Luck, not choice", description: "Every woman you’ve dated came your way by chance. Through school, university, work or your circle of friends. You’ve never truly chosen." },
   { Icon: UserRound, title: "You believe you’re “not the type”", description: "Not tall enough. Not handsome enough. The wrong background. You believe looks decide. They don’t." },
 ];
 const ways = [
-  { Icon: Laptop, title: "Online mentorship", description: "Three months of weekly one-on-one calls on The Charisma Ladder. A new challenge every week, direct access to me between calls, and my core trainings. Wherever you live." },
-  { Icon: UsersRound, title: "In person", description: "Intensive days together, out in the real world. I’m right beside you, with feedback after every interaction. You leave with a clear plan for the weeks ahead." },
-  { Icon: Layers, title: "The combination", description: "Start in person to break through fast, then keep climbing online so the change lasts. The most complete way to work with me." },
+  { Icon: Laptop, badge: "THE CORE PROGRAM", title: "Online mentorship", description: "Three months of weekly one-on-one calls on The Charisma Ladder. A new challenge every week, direct access to me between calls, and my core trainings. Wherever you live." },
+  { Icon: Layers, badge: "THE FASTEST TRACK", title: "The combination", description: "3 intensive days in the field together, plus three months of online mentorship. In person, you break through fast. Online, the change becomes permanent and truly yours." },
+  { Icon: UsersRound, badge: "IN PERSON", title: "3 intensive days", description: "Three intensive days in the field, out in the real world, side by side. Feedback after every interaction, and a clear plan for the weeks ahead." },
 ];
 const fitItems = [
-  "You’re successful at work, but go quiet around women you like",
-  "You see a woman you’re attracted to and talk yourself out of it",
+  "You’re successful at work, but go quiet around women you’re drawn to",
+  "You see a woman you like and talk yourself out of it",
   "You know the theory, but rarely put it into action",
   "You feel you’re “not the type”, whether it’s your height, your looks or your background",
-  "You want real choice in your love life, not whatever comes along",
-  "You’re ready to take on a real challenge every week",
+  "You want real confidence and real choice in your love life, built through real experience",
 ];
 const notFitItems = [
-  "You want pickup lines, scripts or quick tricks",
+  "You’re looking for clever lines, dating profile tips or quick tricks",
   "You want results without doing the challenges",
-  "You expect confidence to show up without some discomfort",
+  "You can’t commit to going out at least two to three times a week",
+  "You expect confidence without some discomfort",
   "You’re not ready to invest in yourself right now",
 ];
 const howItWorks = [
@@ -77,13 +77,13 @@ const transformRows = [
 ];
 const faqs = [
   ["Will this work if I’m not tall, not white or not conventionally good looking?","Yes. I’m Sri Lankan, I’m not the tallest, and I started from zero.\n\nAttraction comes from how you make her feel: your confidence, your presence, the way you lead. Those are skills, and skills can be learned. Skill beats looks."],
-  ["I’m introverted, or I’m older. Is it too late for me?","No. Introverts often become excellent conversationalists once the fear is gone, and age brings the calm and direction women value. The Charisma Ladder starts exactly where you are, at your pace."],
-  ["My schedule is packed. How much time does it take?","One call a week, plus a challenge you build into your normal life: an evening out, a coffee shop, the gym, your commute. It’s designed for men with demanding careers."],
-  ["How is this different from YouTube, books or courses?","Information isn’t what’s missing. You probably know more theory than most. What you need is action with feedback: a tailored challenge each week, a detailed review of what happened, and the next step. No video can give you that."],
+  ["How is this different from YouTube, books or courses?","Information isn’t what’s missing. Most men already know more theory than they use. What makes the difference is the right challenge at the right time, and a precise analysis of what happened.\n\nYears of my own trial and error, and coaching men since 2019, taught me how to set a challenge that stretches you without overwhelming you. Then we take apart every detail of what happened, and you get specific, personal feedback you won’t find in any video or book."],
+  ["How much time do I need to commit?","Real progress needs real practice. Plan for one call a week, and going out at least two to three times a week for your challenges. Anything less and progress won’t be steady.\n\nIt’s designed to fit around a demanding career: evenings, weekends and places you already go."],
   ["I’ve tried a course or a coach before. Why would this be different?","Most programs hand you information and leave you alone with it. Here every challenge is built for you, and every week we look at what actually happened and adjust. You’re never guessing what to do next."],
   ["Does online mentorship work as well as in person?","Yes. You complete the challenges in your own city, and we break them down together on our weekly call. Between calls you have direct access to me."],
+  ["I’m introverted, or I’m older. Is it too late for me?","No. Introverts often become excellent conversationalists once the fear is gone, and age brings the calm and direction women value. The Charisma Ladder starts exactly where you are, at your pace."],
   ["Is this about pickup lines or becoming a player?","No. No scripts, no tricks, no manipulation. You learn to be confident and charismatic as yourself. Whether you want a relationship or simply more options, the choice becomes yours."],
-  ["Is it confidential?","Completely. What we discuss stays between us, and nobody needs to know we work together."],
+  ["Is my coaching confidential?","Yes. Everything you share is treated with strict confidentiality. Your personal details, our conversations and your progress are never shared with anyone. I never feature a client’s name, image or story without his explicit consent."],
   ["What happens after I apply?","You answer a few short questions, then book a call with me. We look at what’s holding you back and how I’d approach it. If we’re a good fit, I’ll show you how we can work together. If not, I’ll tell you honestly."],
 ];
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -119,12 +119,17 @@ function SmoothScroll() {
   return null;
 }
 
+function TitleRule() {
+  const reduce = useReducedMotion();
+  return <motion.span className="title-rule" aria-hidden="true" initial={reduce ? false : { scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: false, amount: 1 }} transition={{ duration: 1, ease, delay: .25 }} />;
+}
+
 function Ladder() {
   const reduce = useReducedMotion();
   const timeline = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: timeline, offset: ["start 75%", "end 55%"] });
   const scaleY = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: .3 });
-  const view = { once: true, margin: "0px 0px -28% 0px" };
+  const view = { once: false, margin: "0px 0px -28% 0px" };
   return <div className="how-timeline" ref={timeline}>
     <motion.span className="ladder-progress" style={{ scaleY: reduce ? 1 : scaleY }} aria-hidden="true" />
     {howItWorks.map(({ title, description }, index) => {
@@ -271,7 +276,7 @@ export function LandingPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const testimonialTrack = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const reveal = reduce ? {} : { initial: { opacity: 0, y: 40, filter: "blur(8px)" }, whileInView: { opacity: 1, y: 0, filter: "blur(0px)" }, viewport: { once: true, amount: .2 }, transition: { duration: .9, ease } };
+  const reveal = reduce ? {} : { initial: { opacity: 0, y: 40, filter: "blur(8px)" }, whileInView: { opacity: 1, y: 0, filter: "blur(0px)" }, viewport: { once: false, amount: .2 }, transition: { duration: .9, ease } };
   function slideTestimonials(direction: -1 | 1) {
     testimonialTrack.current?.scrollBy({ left: direction * Math.min(testimonialTrack.current.clientWidth * .82, 430), behavior: reduce ? "auto" : "smooth" });
   }
@@ -300,17 +305,17 @@ export function LandingPage() {
 
     <section className="content testimonials" id="testimonials"><motion.div className="content-head" {...reveal}><p className="section-index">CLIENT STORIES</p><h2>Men who were<br/><em>where you are.</em></h2></motion.div>
       <div className="testimonial-toolbar"><p>Real clients, in their own words. Swipe or use the arrows.</p><div className="testimonial-controls"><button type="button" onClick={() => slideTestimonials(-1)} aria-label="Previous testimonial">←</button><button type="button" onClick={() => slideTestimonials(1)} aria-label="Next testimonial">→</button></div></div>
-      <div className="testimonial-track" ref={testimonialTrack}>{testimonials.map((file, index) => <article className="testimonial-video" key={file}>
+      <div className="testimonial-track" ref={testimonialTrack}>{testimonials.map((file, index) => <motion.article className="testimonial-video" key={file} initial={reduce ? false : { opacity: 0, x: 60 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: .3 }} transition={{ duration: .8, ease, delay: index * .1 }}>
         {/* Captions can be added once transcripts are available. */}
         {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
         <video controls playsInline preload="metadata" onPlay={event => pauseOtherTestimonials(event.currentTarget)}><source src={`/testimonials/${file}`} type="video/mp4" />Your browser does not support HTML video.</video>
         <div><span>CLIENT STORY</span><b>{String(index + 1).padStart(2, "0")} / {String(testimonials.length).padStart(2, "0")}</b></div>
-      </article>)}</div>
+      </motion.article>)}</div>
     </section>
 
     <section className="outcomes" aria-labelledby="pain-title">
       <motion.div className="outcomes-head" {...reveal}>
-        <h2 id="pain-title">Sound familiar?</h2>
+        <h2 id="pain-title">Sound familiar?</h2><TitleRule />
         <p>If more than one of these sounds like you, you’re exactly who I work with.</p>
       </motion.div>
       <div className="outcomes-grid">{painPoints.map(({ Icon, title, description }, index) =>
@@ -327,7 +332,7 @@ export function LandingPage() {
       <div className="my-story-copy">
         <p className="section-index">MY STORY</p>
         <h2>Hi, I’m <em>Ramith.</em></h2>
-        <p>I’m Sri Lankan. I lived as a minority in Switzerland, and I was never the tallest guy in the room. I played tennis at a high level, and between training and online school there was no room for a social life. At 19 that dream ended, and I realised I had no idea how to connect with women.</p>
+        <p>I’m a Sri Lankan who grew up as a minority in Switzerland, and I was never the tallest guy in the room. I played tennis at a high level, and between training and online school there was no room for a social life. At 19 that dream ended, and I realised I had no idea how to connect with women.</p>
         <p>So I became obsessed. For years I invested my time, my energy and my money into this one skill. I read everything I could find, learned from mentors, and went out to practise again and again. I studied every detail of attraction, conversation and social dynamics until I understood why things work, not just what to do.</p>
         <p>It changed far more than my dating life. I became more confident everywhere, more charismatic with people, someone others genuinely want to be around. And I proved to myself that <strong>skill beats looks.</strong></p>
         <p>Then I put it all together into one method: The Charisma Ladder. Since 2019 I’ve used it to coach men around the world, one on one, online and in person.</p>
@@ -336,20 +341,20 @@ export function LandingPage() {
     </motion.section>
 
     <section className="how-section" id="method">
-      <motion.div className="how-head" {...reveal}><p className="section-index">MY METHOD</p><h2>The Charisma Ladder</h2><p>One challenge a week, built for exactly where you are. A ladder for every part of the game:</p>
+      <motion.div className="how-head" {...reveal}><p className="section-index">MY METHOD</p><h2>The Charisma Ladder</h2><TitleRule /><p>One challenge a week, built for exactly where you are. A ladder for every part of the game:</p>
         <div className="ladder-skills">{ladderSkills.map((skill, index) => <motion.span key={skill} initial={reduce ? false : { opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: .6, ease, delay: .2 + index * .07 }}>{skill}</motion.span>)}</div>
       </motion.div>
       <Ladder />
     </section>
 
     <motion.section className="transformation" {...reveal}>
-      <div className="transformation-head"><h2>The Transformation</h2><p>This is what changes when you commit.</p></div>
+      <div className="transformation-head"><h2>The Transformation</h2><TitleRule /><p>This is what changes when you commit.</p></div>
       <div className="comparison" role="table" aria-label="Before and after coaching">
         <div className="comparison-label before-label" role="columnheader">BEFORE</div>
         <div className="comparison-label after-label" role="columnheader">AFTER</div>
         {[
           ...transformRows,
-        ].map(([before, after], index) => <motion.div className="comparison-row" role="row" key={before} initial={reduce ? false : { opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .6 }} transition={{ duration: .7, ease, delay: index * .05 }}>
+        ].map(([before, after], index) => <motion.div className="comparison-row" role="row" key={before} initial={reduce ? false : { opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: .6 }} transition={{ duration: .7, ease, delay: index * .05 }}>
           <div className="before-item" role="cell"><b aria-hidden="true">×</b><span>{before}</span></div>
           <div className="after-item" role="cell"><b aria-hidden="true">✓</b><span>{after}</span></div>
         </motion.div>)}
@@ -358,12 +363,12 @@ export function LandingPage() {
 
     <section className="outcomes" aria-labelledby="ways-title" id="coaching">
       <motion.div className="outcomes-head" {...reveal}>
-        <h2 id="ways-title">Ways to work with me</h2>
+        <h2 id="ways-title">Ways to work with me</h2><TitleRule />
         <p>One method, three formats. We choose the right one for you on your call.</p>
       </motion.div>
-      <div className="outcomes-grid">{ways.map(({ Icon, title, description }, index) =>
-        <motion.article key={title} initial={reduce ? false : { opacity: 0, y: 56, filter: "blur(8px)" }} whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }} viewport={{ once: true, amount: .25 }} transition={{ duration: .85, ease, delay: index % 3 * .12 }}>
-          <span className="outcome-icon" aria-hidden="true"><Icon /></span>
+      <div className="outcomes-grid">{ways.map(({ Icon, badge, title, description }, index) =>
+        <motion.article className="way-card" key={title} initial={reduce ? false : { opacity: 0, y: 56, filter: "blur(8px)" }} whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }} viewport={{ once: true, amount: .25 }} transition={{ duration: .85, ease, delay: index % 3 * .12 }}>
+          <span className="way-badge">{badge}</span><span className="outcome-icon" aria-hidden="true"><Icon /></span>
           <h3>{title}</h3>
           <p>{description}</p>
         </motion.article>
