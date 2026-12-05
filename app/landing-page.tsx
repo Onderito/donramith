@@ -77,8 +77,8 @@ const transformRows = [
 ];
 const faqs = [
   ["Will this work if I’m not tall, not white or not conventionally good looking?","Yes. I’m a brown man who grew up as a minority in the West, I’m not the tallest guy in the room, and I started from zero.\n\nAttraction comes from how you make her feel: your confidence, your presence, the way you lead. Those are skills, and skills can be learned. Skill beats looks."],
-  ["How is this different from YouTube, books or courses?","Information isn’t what’s missing. Most men already know more theory than they use. What makes the difference is the right challenge at the right time, and a precise analysis of what happened.\n\nYears of my own trial and error, and coaching since 2019, taught me how to set a challenge that stretches you without overwhelming you. Then we take apart every detail of what happened, and you get specific, personal feedback week after week. That’s what fast tracks your results, and no book, video or course can give you that."],
-  ["How much time do I need to commit?","Real progress needs real practice. Plan for one call a week, and going out at least three times a week for your challenges, around 30 minutes each time. That’s all it takes, as long as you stay consistent. Anything less and progress won’t be steady.\n\nIt’s designed to fit around a demanding career: evenings, weekends and places you already go."],
+  ["How is this different from YouTube, books or courses?","Free advice is everywhere, but it’s scattered, generic and often contradictory. What I teach is specialised. Years of practice, research and study, from books, mentors and my own trial and error, compiled into my own framework for every interaction with a woman. You get answers built for your exact situation, not general tips.\n\nThen comes what no book or video can give you: the right challenge at the right time, and a precise breakdown of what happened, week after week. Deep knowledge plus personal feedback. That’s what fast tracks your results."],
+  ["How much time do I need to commit?","At least three times a week, around 30 minutes each time, plus one call with me every week.\n\nReal progress needs real practice, and consistency is what keeps it steady. It’s designed to fit around a demanding career: evenings, weekends and places you already go."],
   ["I’ve tried a course or a coach before. Why would this be different?","Most programs give you information, but very little personal support. Here everything is built around you. Every challenge is designed for where you are, and every week we look at what actually happened and adjust. You have personal guidance the whole way, so you’re never guessing what to do next."],
   ["Does online mentorship work as well as in person?","Yes. You complete the challenges in your own city, and we break them down together on our weekly call. Between calls you have direct access to me."],
   ["I’m introverted, or I’m older. Is it too late for me?","No. Introverts often become excellent conversationalists once the fear is gone, and age brings the calm and direction women value. The Charisma Ladder starts exactly where you are, at your pace."],
@@ -87,6 +87,7 @@ const faqs = [
   ["What happens after I apply?","You answer a few short questions, then book a call with me. We look at what’s holding you back and how I’d approach it. If we’re a good fit, I’ll show you how we can work together. If not, I’ll tell you honestly."],
 ];
 const ease = [0.22, 1, 0.36, 1] as const;
+const frameworkSteps = ["Open", "Hook", "Frame", "Qualify", "Close"];
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
 const countries = getCountries().map(code => ({ code, name: regionNames.of(code) || code, callingCode: getCountryCallingCode(code) })).sort((a, b) => a.name.localeCompare(b.name));
 const isValidEmail = (value: string) => {
@@ -346,6 +347,12 @@ export function LandingPage() {
         <div className="ladder-skills">{ladderSkills.map((skill, index) => <motion.span key={skill} className={skill === "And more" ? "skill-more" : undefined} initial={reduce ? false : { opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: .6, ease, delay: .2 + index * .07 }}>{skill}</motion.span>)}</div>
       </motion.div>
       <Ladder />
+    </section>
+
+    <section className="framework" aria-labelledby="framework-title">
+      <motion.div {...reveal}><p className="section-index">THE FRAMEWORK BEHIND IT</p></motion.div>
+      <h2 id="framework-title" className="framework-steps">{frameworkSteps.map((step, index) => <Fragment key={step}>{index > 0 && <motion.i aria-hidden="true" initial={reduce ? false : { scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: false, amount: .8 }} transition={{ duration: .5, ease, delay: index * .18 }} />}<motion.span initial={reduce ? false : { opacity: 0, y: 26, filter: "blur(8px)" }} whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }} viewport={{ once: false, amount: .8 }} transition={{ duration: .7, ease, delay: index * .18 }}>{step}</motion.span></Fragment>)}</h2>
+      <motion.p className="framework-copy" {...reveal}>Most men leave every conversation to chance. After years of practice, analysis and study, I put together my own framework. Five steps that take you from hello to a date, predictably. Inside the coaching, we go deep into every step until it becomes second nature.</motion.p>
     </section>
 
     <motion.section className="transformation" {...reveal}>
