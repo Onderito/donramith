@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { AsYouType, CountryCode, getCountries, getCountryCallingCode, parsePhoneNumberFromString } from "libphonenumber-js";
 import { BookOpen, Briefcase, CheckCircle2, Crown, Dices, Eye, Laptop, Layers, MessageSquare, UserRound, UsersRound, XCircle } from "lucide-react";
 import Lenis from "lenis";
@@ -98,11 +98,38 @@ const isValidEmail = (value: string) => {
 
 function Arrow() { return <span aria-hidden="true" className="arrow">↗</span>; }
 
-function ScrollProgress() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 150, damping: 28, mass: .25 });
+function useIsTouch() {
+  const [touch, setTouch] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(hover: none), (pointer: coarse)");
+    const update = () => setTouch(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return touch;
+}
 
-  return <motion.div className="scroll-progress" style={{ scaleX }} aria-hidden="true" />;
+function ScrollProgress() {
+  const touch = useIsTouch();
+  const progress = useMotionValue(0);
+  useEffect(() => {
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const root = document.documentElement;
+      const max = root.scrollHeight - root.clientHeight;
+      progress.set(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    measure();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => { window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); cancelAnimationFrame(frame); };
+  }, [progress]);
+  const smooth = useSpring(progress, { stiffness: 150, damping: 28, mass: .25 });
+
+  return <motion.div className="scroll-progress" style={{ scaleX: touch ? progress : smooth }} aria-hidden="true" />;
 }
 
 function SmoothScroll() {
@@ -129,7 +156,9 @@ function Ladder() {
   const reduce = useReducedMotion();
   const timeline = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: timeline, offset: ["start 75%", "end 55%"] });
-  const scaleY = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: .3 });
+  const smoothY = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: .3 });
+  const touch = useIsTouch();
+  const scaleY = touch ? scrollYProgress : smoothY;
   const view = { once: false, margin: "0px 0px -28% 0px" };
   return <div className="how-timeline" ref={timeline}>
     <motion.span className="ladder-progress" style={{ scaleY: reduce ? 1 : scaleY }} aria-hidden="true" />
