@@ -136,7 +136,7 @@ function SmoothScroll() {
   const reduce = useReducedMotion();
   useEffect(() => {
     if (reduce) return;
-    const lenis = new Lenis({ lerp: .09, anchors: true });
+    const lenis = new Lenis({ lerp: .08, anchors: true, wheelMultiplier: .9 });
     let frame = 0;
     const loop = (time: number) => { lenis.raf(time); frame = requestAnimationFrame(loop); };
     frame = requestAnimationFrame(loop);
@@ -166,7 +166,7 @@ function Ladder() {
       const top = index === howItWorks.length - 1;
       const side = index % 2 ? 1 : -1;
       return <motion.article className={`how-step ${index % 2 ? "how-step-right" : "how-step-left"}${top ? " how-step-top" : ""}`} key={title}
-        initial={reduce ? false : { opacity: 0, x: side * 48, filter: "blur(8px)" }} whileInView={{ opacity: 1, x: 0, filter: "blur(0px)" }} viewport={view} transition={{ duration: .95, ease }}>
+        initial={reduce ? false : { opacity: 0, x: side * 48 }} whileInView={{ opacity: 1, x: 0 }} viewport={view} transition={{ duration: .95, ease }}>
         <div className="how-card"><p className="how-kicker">{top ? "THE TOP OF THE LADDER" : `STEP ${index + 1}`}</p><h3>{title}</h3><p>{description}</p></div>
         <motion.span className="how-number" aria-hidden="true" initial={reduce ? false : { scale: 0, opacity: 0 }} whileInView={{ scale: 1, opacity: 1 }} viewport={view} transition={{ type: "spring", stiffness: 260, damping: 18, delay: .2 }}>{top ? <Crown /> : index + 1}</motion.span>
       </motion.article>;
@@ -308,7 +308,7 @@ export function LandingPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const testimonialTrack = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const reveal = reduce ? {} : { initial: { opacity: 0, y: 40, filter: "blur(8px)" }, whileInView: { opacity: 1, y: 0, filter: "blur(0px)" }, viewport: { once: false, amount: .2 }, transition: { duration: .9, ease } };
+  const reveal = reduce ? {} : { initial: { opacity: 0, y: 40 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: false, amount: .2 }, transition: { duration: .9, ease } };
   function slideTestimonials(direction: -1 | 1) {
     testimonialTrack.current?.scrollBy({ left: direction * Math.min(testimonialTrack.current.clientWidth * .82, 430), behavior: reduce ? "auto" : "smooth" });
   }
@@ -351,7 +351,7 @@ export function LandingPage() {
         <p>If more than one of these sounds like you, you’re exactly who I work with.</p>
       </motion.div>
       <div className="outcomes-grid">{painPoints.map(({ Icon, title, description }, index) =>
-        <motion.article key={title} initial={reduce ? false : { opacity: 0, y: 56, filter: "blur(8px)" }} whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }} viewport={{ once: true, amount: .25 }} transition={{ duration: .85, ease, delay: index % 3 * .12 }}>
+        <motion.article key={title} initial={reduce ? false : { opacity: 0, y: 56 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .25 }} transition={{ duration: .85, ease, delay: index % 3 * .12 }}>
           <span className="outcome-icon" aria-hidden="true"><Icon /></span>
           <h3>{title}</h3>
           <p>{description}</p>
@@ -382,7 +382,7 @@ export function LandingPage() {
 
     <section className="framework" aria-labelledby="framework-title">
       <motion.div {...reveal}><p className="section-index">THE FRAMEWORK BEHIND IT</p></motion.div>
-      <h2 id="framework-title" className="framework-steps">{frameworkSteps.map((step, index) => <Fragment key={step}>{index > 0 && <motion.i aria-hidden="true" initial={reduce ? false : { scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: false, amount: .8 }} transition={{ duration: .5, ease, delay: index * .18 }} />}<motion.span initial={reduce ? false : { opacity: 0, y: 26, filter: "blur(8px)" }} whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }} viewport={{ once: false, amount: .8 }} transition={{ duration: .7, ease, delay: index * .18 }}>{step}</motion.span></Fragment>)}</h2>
+      <h2 id="framework-title" className="framework-steps">{frameworkSteps.map((step, index) => <Fragment key={step}>{index > 0 && <motion.i aria-hidden="true" initial={reduce ? false : { scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: false, amount: .8 }} transition={{ duration: .5, ease, delay: index * .18 }} />}<motion.span initial={reduce ? false : { opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: .8 }} transition={{ duration: .7, ease, delay: index * .18 }}>{step}</motion.span></Fragment>)}</h2>
       <motion.p className="framework-copy" {...reveal}>Most men leave every conversation to chance. After years of practice, analysis and study, I put together my own framework. Five steps that take you from hello to a date, predictably. Inside the coaching, we go deep into every step until it becomes second nature.</motion.p>
     </section>
 
@@ -406,7 +406,7 @@ export function LandingPage() {
         <p>One method, three formats. We choose the right one for you on your call.</p>
       </motion.div>
       <div className="outcomes-grid">{ways.map(({ Icon, badge, title, description }, index) =>
-        <motion.article className="way-card" key={title} initial={reduce ? false : { opacity: 0, y: 56, filter: "blur(8px)" }} whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }} viewport={{ once: true, amount: .25 }} transition={{ duration: .85, ease, delay: index % 3 * .12 }}>
+        <motion.article className="way-card" key={title} initial={reduce ? false : { opacity: 0, y: 56 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .25 }} transition={{ duration: .85, ease, delay: index % 3 * .12 }}>
           <span className="way-badge">{badge}</span><span className="outcome-icon" aria-hidden="true"><Icon /></span>
           <h3>{title}</h3>
           <p>{description}</p>
