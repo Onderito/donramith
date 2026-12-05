@@ -4,9 +4,9 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Don Ramith | Confidence & Social Skills Coach",
+  title: "Don Ramith | Confidence & Charisma Coach",
   description:
-    "Build real confidence, approach authentically, and create genuine connections with Don Ramith.",
+    "Confident at work, but freeze around women? Skill beats looks. One-on-one mentorship with Ramith, online or in person.",
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",

@@ -1,8 +1,10 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { AsYouType, CountryCode, getCountries, getCountryCallingCode, parsePhoneNumberFromString } from "libphonenumber-js";
-import { CheckCircle2, Heart, MessageSquare, Mic, Network, Shield, UsersRound, XCircle } from "lucide-react";
+import { BookOpen, Briefcase, CheckCircle2, Crown, Dices, Eye, Laptop, Layers, MessageSquare, UserRound, UsersRound, XCircle } from "lucide-react";
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
 import Image from "next/image";
 import Script from "next/script";
 import { FormEvent, Fragment, useEffect, useRef, useState } from "react";
@@ -31,35 +33,61 @@ type CalendlyWindow = Window & { Calendly?: { initInlineWidget: (options: { url:
 
 const initialForm: ApplicationData = { firstName: "", lastName: "", email: "", phone: "", instagram: "", challenge: "", importance: "", budget: "" };
 const testimonials = ["1.mp4", "6.mp4", "2.mp4", "diego.mp4", "3.mp4", "5.mp4"];
-const outcomes = [
-  { Icon: Shield, title: "Walk Away Unshakeable", description: "Develop self-belief so deep that rejection, judgment, and criticism stop controlling your choices." },
-  { Icon: MessageSquare, title: "Speak With Confidence", description: "Express yourself clearly without second-guessing every word. Flow effortlessly in any conversation." },
-  { Icon: Heart, title: "Attract authentically", description: "Approach with confidence, be yourself, create genuine attraction, and become the man women are drawn to." },
-  { Icon: UsersRound, title: "Become Magnetically Social", description: "Read the room, command respect, and become someone people genuinely want to be around." },
-  { Icon: Network, title: "Build High-Value Relationships", description: "Open doors in career and life through authentic connections with people who matter." },
-  { Icon: Mic, title: "Own Any Room", description: "Command an audience, articulate your ideas powerfully, and be remembered long after you leave." },
+const painPoints = [
+  { Icon: Eye, title: "You see her. You don’t approach.", description: "Your pulse rises, you find a reason to wait, and the moment passes. Then she stays on your mind for the rest of the day." },
+  { Icon: Briefcase, title: "Confident at work. Not with her.", description: "You lead meetings and make high stakes decisions. Yet around a woman you’re drawn to, you go quiet and doubt every word." },
+  { Icon: MessageSquare, title: "Conversations that go nowhere", description: "When you do talk, it stays polite and safe. Small talk, then nothing. Or straight into the friend zone." },
+  { Icon: BookOpen, title: "You know the theory", description: "You’ve watched the videos and read the books. You know what to do. You just don’t do it when it counts." },
+  { Icon: Dices, title: "Luck, not choice", description: "Every woman you’ve dated came your way by chance. Through school, university, work or your circle of friends. You’ve never truly chosen." },
+  { Icon: UserRound, title: "You believe you’re “not the type”", description: "Not tall enough. Not handsome enough. The wrong background. You believe looks decide. They don’t." },
+];
+const ways = [
+  { Icon: Laptop, badge: "THE CORE PROGRAM", title: "Online mentorship", description: "Three months of weekly one-on-one calls on The Charisma Ladder. A new challenge every week, direct access to me between calls, and my core trainings. Wherever you live." },
+  { Icon: Layers, badge: "THE FASTEST TRACK", title: "The combination", description: "3 intensive days in the field together, plus three months of online mentorship. In person, you break through fast. Online, the change becomes permanent and truly yours." },
+  { Icon: UsersRound, badge: "IN PERSON", title: "3 intensive days", description: "Three intensive days in the field, out in the real world, side by side. Feedback after every interaction, and a clear plan for the weeks ahead." },
 ];
 const fitItems = [
-  "You see a woman you’re attracted to but can’t bring yourself to approach",
-  "You overthink what to say instead of simply starting the conversation",
-  "You struggle to have natural, engaging conversations with women",
-  "You want to meet and date more women but don’t know how to create genuine attraction",
-  "You don’t know how to create attraction or move things forward",
-  "You know you’re capable of being better with women, but you don’t know how to get there",
+  "You’re successful at work, but go quiet around women you’re drawn to",
+  "You see a woman you like and talk yourself out of it",
+  "You know the theory, but rarely put it into action",
+  "You feel you’re “not the type”, whether it’s your height, your looks or your background",
+  "You want real confidence and real choice in your love life, built through real experience",
 ];
 const notFitItems = [
-  "You want instant results without putting in the work",
-  "You're not willing to practice outside of sessions",
-  "You expect confidence to arrive without discomfort",
-  "You're looking for scripts and tricks instead of real change",
-  "You're not ready to invest seriously in yourself",
+  "You’re looking for clever lines, dating profile tips or quick tricks",
+  "You want results without doing the challenges",
+  "You can’t commit to going out at least three times a week",
+  "You expect confidence without some discomfort",
+  "You’re not ready to invest in yourself right now",
 ];
 const howItWorks = [
-  { title: "Tell Me About Yourself", description: "Fill out a short application so I can understand where you're starting from and what's holding you back." },
-  { title: "Let's Meet", description: "We'll get on a strategy call to see if we're the right fit and map out exactly what your transformation looks like." },
-  { title: "Your Personalized Game Plan", description: "Weekly 1:1 sessions, custom exercises, and real-world challenges built strictly around your bottlenecks." },
-  { title: "Build Confidence That Lasts", description: "Not just tactics—an identity shift. You'll step into social situations with the ease you've always wanted." },
+  { title: "Go", description: "Each week you get one challenge, designed for exactly where you are. Opening, knowing what to say, leading, making it flirty or building attraction. You take it into your real life." },
+  { title: "Break it down", description: "We review what happened together, in detail. What worked, what didn’t, and why. Every mistake becomes a lesson you never have to learn twice." },
+  { title: "Level up", description: "Your next challenge is one step higher. Each skill builds on the last, week after week, until it becomes second nature." },
+  { title: "Choose from abundance", description: "Women are no longer the problem. You choose the woman you want and the relationship you want, and you never settle for less than you deserve." },
 ];
+const ladderSkills = ["Approaching with confidence", "Knowing what to say", "Keeping the conversation flowing", "Making it flirty", "Leading the interaction", "Building attraction and tension", "Body language and presence", "Getting her number", "Texting that leads to dates", "And more"];
+const transformRows = [
+  ["Waiting for luck", "Creating your own options"],
+  ["Freezing when you see her", "Approaching with calm confidence"],
+  ["Running out of things to say", "Leading the conversation with ease"],
+  ["Stuck in the friend zone", "Creating real attraction"],
+  ["Settling for whoever is available", "Choosing the woman you actually want"],
+  ["Staying in the wrong relationship", "Never settling for less than you deserve"],
+];
+const faqs = [
+  ["Will this work if I’m not tall, not white or not conventionally good looking?","Yes. I’m a brown man who grew up as a minority in the West, I’m not the tallest guy in the room, and I started from zero.\n\nAttraction comes from how you make her feel: your confidence, your presence, the way you lead. Those are skills, and skills can be learned. Skill beats looks."],
+  ["How is this different from YouTube, books or courses?","Free advice is everywhere, but it’s scattered, generic and often contradictory. What I teach is specialised. Years of practice, research and study, from books, mentors and my own trial and error, compiled into my own framework for every interaction with a woman. You get answers built for your exact situation, not general tips.\n\nThen comes what no book or video can give you: the right challenge at the right time, and a precise breakdown of what happened, week after week. Deep knowledge plus personal feedback. That’s what fast tracks your results."],
+  ["How much time do I need to commit?","At least three times a week, around 30 minutes each time, plus one call with me every week.\n\nReal progress needs real practice, and consistency is what keeps it steady. It’s designed to fit around a demanding career: evenings, weekends and places you already go."],
+  ["I’ve tried a course or a coach before. Why would this be different?","Most programs give you information, but very little personal support. Here everything is built around you. Every challenge is designed for where you are, and every week we look at what actually happened and adjust. You have personal guidance the whole way, so you’re never guessing what to do next."],
+  ["Does online mentorship work as well as in person?","Yes. You complete the challenges in your own city, and we break them down together on our weekly call. Between calls you have direct access to me."],
+  ["I’m introverted, or I’m older. Is it too late for me?","No. Introverts often become excellent conversationalists once the fear is gone, and age brings the calm and direction women value. The Charisma Ladder starts exactly where you are, at your pace."],
+  ["Is this about pickup lines or becoming a player?","No. No scripts, no tricks, no manipulation. You learn to be confident and charismatic as yourself. Whether you want a relationship or simply more options, the choice becomes yours."],
+  ["Is my coaching confidential?","Yes. Everything you share is treated with strict confidentiality. Your personal details, our conversations and your progress are never shared with anyone. I never feature a client’s name, image or story without his explicit consent."],
+  ["What happens after I apply?","You answer a few short questions, then book a call with me. We look at what’s holding you back and how I’d approach it. If we’re a good fit, I’ll show you how we can work together. If not, I’ll tell you honestly."],
+];
+const ease = [0.22, 1, 0.36, 1] as const;
+const frameworkSteps = ["Open", "Hook", "Frame", "Qualify", "Close"];
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
 const countries = getCountries().map(code => ({ code, name: regionNames.of(code) || code, callingCode: getCountryCallingCode(code) })).sort((a, b) => a.name.localeCompare(b.name));
 const isValidEmail = (value: string) => {
@@ -70,11 +98,80 @@ const isValidEmail = (value: string) => {
 
 function Arrow() { return <span aria-hidden="true" className="arrow">↗</span>; }
 
-function ScrollProgress() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 150, damping: 28, mass: .25 });
+function useIsTouch() {
+  const [touch, setTouch] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(hover: none), (pointer: coarse)");
+    const update = () => setTouch(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return touch;
+}
 
-  return <motion.div className="scroll-progress" style={{ scaleX }} aria-hidden="true" />;
+function ScrollProgress() {
+  const touch = useIsTouch();
+  const progress = useMotionValue(0);
+  useEffect(() => {
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const root = document.documentElement;
+      const max = root.scrollHeight - root.clientHeight;
+      progress.set(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    measure();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => { window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); cancelAnimationFrame(frame); };
+  }, [progress]);
+  const smooth = useSpring(progress, { stiffness: 150, damping: 28, mass: .25 });
+
+  return <motion.div className="scroll-progress" style={{ scaleX: touch ? progress : smooth }} aria-hidden="true" />;
+}
+
+function SmoothScroll() {
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    if (reduce) return;
+    const lenis = new Lenis({ lerp: .09, anchors: true });
+    let frame = 0;
+    const loop = (time: number) => { lenis.raf(time); frame = requestAnimationFrame(loop); };
+    frame = requestAnimationFrame(loop);
+    const watch = new MutationObserver(() => document.body.classList.contains("locked") ? lenis.stop() : lenis.start());
+    watch.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    return () => { cancelAnimationFrame(frame); watch.disconnect(); lenis.destroy(); };
+  }, [reduce]);
+  return null;
+}
+
+function TitleRule() {
+  const reduce = useReducedMotion();
+  return <motion.span className="title-rule" aria-hidden="true" initial={reduce ? false : { scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: false, amount: 1 }} transition={{ duration: 1, ease, delay: .25 }} />;
+}
+
+function Ladder() {
+  const reduce = useReducedMotion();
+  const timeline = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: timeline, offset: ["start 75%", "end 55%"] });
+  const smoothY = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: .3 });
+  const touch = useIsTouch();
+  const scaleY = touch ? scrollYProgress : smoothY;
+  const view = { once: false, margin: "0px 0px -28% 0px" };
+  return <div className="how-timeline" ref={timeline}>
+    <motion.span className="ladder-progress" style={{ scaleY: reduce ? 1 : scaleY }} aria-hidden="true" />
+    {howItWorks.map(({ title, description }, index) => {
+      const top = index === howItWorks.length - 1;
+      const side = index % 2 ? 1 : -1;
+      return <motion.article className={`how-step ${index % 2 ? "how-step-right" : "how-step-left"}${top ? " how-step-top" : ""}`} key={title}
+        initial={reduce ? false : { opacity: 0, x: side * 48, filter: "blur(8px)" }} whileInView={{ opacity: 1, x: 0, filter: "blur(0px)" }} viewport={view} transition={{ duration: .95, ease }}>
+        <div className="how-card"><p className="how-kicker">{top ? "THE TOP OF THE LADDER" : `STEP ${index + 1}`}</p><h3>{title}</h3><p>{description}</p></div>
+        <motion.span className="how-number" aria-hidden="true" initial={reduce ? false : { scale: 0, opacity: 0 }} whileInView={{ scale: 1, opacity: 1 }} viewport={view} transition={{ type: "spring", stiffness: 260, damping: 18, delay: .2 }}>{top ? <Crown /> : index + 1}</motion.span>
+      </motion.article>;
+    })}
+  </div>;
 }
 
 function BookingCalendar() {
@@ -170,7 +267,7 @@ function Application({ open, close }: { open: boolean; close: () => void }) {
   function resetAndClose() { close(); setTimeout(() => { setStep(0); setData(initialForm); setComplete(false); setDeclined(false); setPhoneCountry("FR"); setError(""); }, 250); }
 
   return <AnimatePresence initial={false}>
-    <motion.div className="modal" data-open={open} aria-hidden={!open} inert={!open} initial={false} animate={{ opacity: open ? 1 : 0 }}>
+    <motion.div className="modal" data-lenis-prevent data-open={open} aria-hidden={!open} inert={!open} initial={false} animate={{ opacity: open ? 1 : 0 }}>
       <motion.div className="modal-card" role="dialog" aria-modal={open} aria-label="Coaching application"
         initial={false} animate={{ y: open ? 0 : 18 }} transition={{ duration: reduce ? 0 : .26 }}>
         <header className="modal-top"><button className="wordmark wordmark-button" type="button" onClick={resetAndClose}>DON <i>RAMITH</i></button><button className="close" onClick={resetAndClose} aria-label="Close application">×</button></header>
@@ -209,7 +306,7 @@ export function LandingPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const testimonialTrack = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const reveal = reduce ? {} : { initial: { opacity: 0, y: 22 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: .2 }, transition: { duration: .55 } };
+  const reveal = reduce ? {} : { initial: { opacity: 0, y: 40, filter: "blur(8px)" }, whileInView: { opacity: 1, y: 0, filter: "blur(0px)" }, viewport: { once: false, amount: .2 }, transition: { duration: .9, ease } };
   function slideTestimonials(direction: -1 | 1) {
     testimonialTrack.current?.scrollBy({ left: direction * Math.min(testimonialTrack.current.clientWidth * .82, 430), behavior: reduce ? "auto" : "smooth" });
   }
@@ -217,91 +314,27 @@ export function LandingPage() {
     testimonialTrack.current?.querySelectorAll("video").forEach(video => { if (video !== current) video.pause(); });
   }
   return <main>
+    <SmoothScroll />
     <ScrollProgress />
     <nav><a className="wordmark" href="#top">DON <i>RAMITH</i></a><div className="nav-links"><a href="#method">The method</a><a href="#testimonials">Testimonials</a><a href="#faq">FAQ</a><button onClick={() => setApply(true)}>Apply now <Arrow /></button></div></nav>
     <section className="hero" id="top">
-      <motion.div className="hero-copy" initial={reduce ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .6 }}>
-        <h1>The social skills<br/>they never<br/><em>taught you!</em></h1>
-        <p className="lede">Work with me 1 on 1 to become naturally confident, approach authentically, start conversations effortlessly, and build meaningful relationships.</p>
-        <div className="hero-actions"><button className="primary" onClick={() => setApply(true)}>Apply for 1-on-1 coaching <Arrow /></button></div>
-      </motion.div>
+      <div className="hero-copy">
+        <h1>{[<>Confident at work.</>, <>Frozen around</>, <em key="w">women?</em>].map((line, i) => <span className="hero-line" key={i}><motion.span initial={reduce ? false : { y: "110%" }} animate={{ y: "0%" }} transition={{ duration: 1.1, ease, delay: .15 + i * .13 }}>{line}</motion.span></span>)}</h1>
+        <motion.p className="lede" initial={reduce ? false : { opacity: 0, y: 18, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: .9, ease, delay: .7 }}>Skill beats looks. I help successful men build the confidence and charisma to match their professional success. The result is abundance: the freedom to choose the right partner instead of settling. One-on-one mentorship, online or in person.</motion.p>
+        <motion.div className="hero-actions" initial={reduce ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .9, ease, delay: .9 }}><button className="primary" onClick={() => setApply(true)}>Apply for coaching <Arrow /></button></motion.div>
+      </div>
     </section>
 
     <section className="marquee" aria-label="Don Ramith principles">
       <div className="marquee-track" aria-hidden="true">
         {[0, 1].map(group => <div className="marquee-group" key={group}>
-          {[0, 1, 2, 3, 4, 5].map(copy => <div className="marquee-content" key={copy}><span>CONFIDENCE</span><i>•</i><span>AUTHENTICITY</span><i>•</i><span>CONNECTION</span><i>•</i><span>ACTION</span><i>•</i></div>)}
+          {[0, 1, 2, 3, 4, 5].map(copy => <div className="marquee-content" key={copy}><span>SKILL BEATS LOOKS</span><i>•</i><span>CHOOSE FROM ABUNDANCE</span><i>•</i><span>CONFIDENCE</span><i>•</i><span>CHARISMA</span><i>•</i></div>)}
         </div>)}
       </div>
     </section>
 
-    <motion.section className="my-story" id="story" {...reveal}>
-      <div className="my-story-image"><Image src="/hero-don-beach-walk.webp" alt="Don walking and talking on the beach" fill sizes="(max-width: 800px) 100vw, 54vw" /></div>
-      <div className="my-story-copy">
-        <p className="section-index">MY STORY</p>
-        <h2>Hi, I’m <em>Ramith.</em></h2>
-        <p>A few years ago, I struggled with confidence. I wasn’t good with women. I wanted to approach women I found attractive, but I would overthink everything, hesitate, and walk away without saying anything at all.</p>
-        <p>Instead of giving up, I started pushing myself to have conversations with strangers and beautiful women every single day. Along the way, I learned a lot about women, social dynamics, psychology, and what it actually takes to connect with someone authentically.</p>
-        <p>Over time, I became better with women and people alike. I became more confident, more secure in who I am, and better at expressing myself.</p>
-        <p>Now, I want to share what I’ve learned and help you become a better version of yourself too.</p>
-        <button className="primary" onClick={() => setApply(true)}>Start your confidence journey <Arrow /></button>
-      </div>
-    </motion.section>
-
-    <section className="outcomes" aria-labelledby="outcomes-title">
-      <motion.div className="outcomes-head" {...reveal}>
-        <h2 id="outcomes-title">What You&apos;ll Walk Away With</h2>
-        <p>Six areas, one transformation. Each skill reinforces the next.</p>
-      </motion.div>
-      <div className="outcomes-grid">{outcomes.map(({ Icon, title, description }, index) =>
-        <motion.article key={title} initial={reduce ? false : { opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .25 }} transition={{ duration: .48, delay: index % 3 * .08 }}>
-          <span className="outcome-icon" aria-hidden="true"><Icon /></span>
-          <h3>{title}</h3>
-          <p>{description}</p>
-        </motion.article>
-      )}</div>
-    </section>
-
-    <motion.section className="transformation" {...reveal}>
-      <div className="transformation-head"><h2>The Transformation</h2><p>This is what changes when you commit.</p></div>
-      <div className="comparison" role="table" aria-label="Before and after coaching">
-        <div className="comparison-label before-label" role="columnheader">BEFORE</div>
-        <div className="comparison-label after-label" role="columnheader">AFTER</div>
-        {[
-          ["Overthinking every interaction", "Starting conversations naturally"],
-          ["Fear of rejection", "Comfortable meeting anyone"],
-          ["Running out of things to say", "Confident in any conversation"],
-          ["Avoiding social opportunities", "Taking action without hesitation"],
-          ["Dreading first impressions", "Making people feel at ease instantly"],
-        ].map(([before, after]) => <div className="comparison-row" role="row" key={before}>
-          <div className="before-item" role="cell"><b aria-hidden="true">×</b><span>{before}</span></div>
-          <div className="after-item" role="cell"><b aria-hidden="true">✓</b><span>{after}</span></div>
-        </div>)}
-      </div>
-    </motion.section>
-
-    <section className="fit-section" aria-label="Who coaching is and is not for">
-      <div className="fit-comparison">
-        <div className="fit-panel fit-panel-positive">
-          <header className="fit-head fit-head-positive"><h2>This is for you if…</h2><p>You’ll see yourself in at least one of these.</p></header>
-          {fitItems.map((item, index) => <motion.div className="fit-cell fit-cell-positive" key={item} initial={reduce ? false : { opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: .7 }} transition={{ duration: .34, delay: index * .045 }}><CheckCircle2 aria-hidden="true"/><span>{item}</span></motion.div>)}
-        </div>
-        <div className="fit-panel fit-panel-negative">
-          <header className="fit-head fit-head-negative"><h2>This is not for you if…</h2><p>Don is selective about who he works with.</p></header>
-          {notFitItems.map((item, index) => <motion.div className="fit-cell fit-cell-negative" key={item} initial={reduce ? false : { opacity: 0, x: 10 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: .7 }} transition={{ duration: .34, delay: index * .045 }}><XCircle aria-hidden="true"/><span>{item}</span></motion.div>)}
-        </div>
-      </div>
-    </section>
-
-    <section className="how-section" id="method">
-      <motion.div className="how-head" {...reveal}><h2>How It Works</h2><p>A simple, personal path from where you are to where you want to be.</p></motion.div>
-      <div className="how-timeline">{howItWorks.map(({ title, description }, index) => <motion.article className={`how-step ${index % 2 ? "how-step-right" : "how-step-left"}`} key={title} initial={reduce ? false : { opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .35 }} transition={{ duration: .48 }}>
-        <div className="how-card"><h3>{title}</h3><p>{description}</p></div><span className="how-number" aria-hidden="true">{index + 1}</span>
-      </motion.article>)}</div>
-    </section>
-
-    <section className="content testimonials" id="testimonials"><motion.div className="content-head" {...reveal}><p className="section-index">TESTIMONIALS</p><h2>Hear it from<br/><em>the men coached.</em></h2></motion.div>
-      <div className="testimonial-toolbar"><p>Swipe or use the arrows to explore every story.</p><div className="testimonial-controls"><button type="button" onClick={() => slideTestimonials(-1)} aria-label="Previous testimonial">←</button><button type="button" onClick={() => slideTestimonials(1)} aria-label="Next testimonial">→</button></div></div>
+    <section className="content testimonials" id="testimonials"><motion.div className="content-head" {...reveal}><p className="section-index">CLIENT STORIES</p><h2>Men who were<br/><em>where you are.</em></h2></motion.div>
+      <div className="testimonial-toolbar"><p>Real clients, in their own words. Swipe or use the arrows.</p><div className="testimonial-controls"><button type="button" onClick={() => slideTestimonials(-1)} aria-label="Previous testimonial">←</button><button type="button" onClick={() => slideTestimonials(1)} aria-label="Next testimonial">→</button></div></div>
       <div className="testimonial-track" ref={testimonialTrack}>{testimonials.map((file, index) => <article className="testimonial-video" key={file}>
         {/* Captions can be added once transcripts are available. */}
         {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
@@ -310,14 +343,92 @@ export function LandingPage() {
       </article>)}</div>
     </section>
 
-    <section className="faq" id="faq"><motion.div className="faq-head" {...reveal}><p className="section-index">FAQ</p><h2>Frequently asked<br/><em>questions.</em></h2></motion.div><div className="faq-list">{[
-      ["Who is coaching for?","Coaching is for men who want to become more confident approaching women, start authentic conversations, improve their dating life, and become more socially confident overall."],
-      ["How long is the coaching program?","Programs typically run 1 to 3 months, depending on your starting point and goals. Meaningful identity change takes time. We are not looking for a temporary boost in confidence. The goal is to build something that lasts and becomes part of who you are."],
-      ["Is this dating coaching?","Yes. You’ll learn how to approach women you’re attracted to without hesitation, start an authentic, genuine conversation, and confidently lead the interaction from there.\n\nThe skills you develop through dating coaching naturally extend beyond dating. As you become more comfortable approaching, communicating, expressing yourself, and handling social situations, you’ll naturally become more confident in your interactions with people in general — making friends, meeting new people, public speaking and simply feeling more comfortable in your own skin."],
-    ].map(([question,answer],i)=><motion.div className={`faq-item${openFaq === i ? " open" : ""}`} key={question} {...reveal} transition={{ duration:.4, delay:i*.05 }}><button className="faq-question" type="button" aria-expanded={openFaq === i} aria-controls={`faq-answer-${i}`} onClick={() => setOpenFaq(openFaq === i ? null : i)}><span>{question}</span><b aria-hidden="true">+</b></button><div className="faq-answer-shell"><button id={`faq-answer-${i}`} className="faq-answer" type="button" tabIndex={openFaq === i ? 0 : -1} onClick={() => setOpenFaq(null)}><span>{answer.split("\n\n").map((paragraph, index) => <Fragment key={paragraph}>{index > 0 && <><br/><br/></>}{paragraph}</Fragment>)}</span></button></div></motion.div>)}</div></section>
+    <section className="outcomes" aria-labelledby="pain-title">
+      <motion.div className="outcomes-head" {...reveal}>
+        <h2 id="pain-title">Sound familiar?</h2><TitleRule />
+        <p>If more than one of these sounds like you, you’re exactly who I work with.</p>
+      </motion.div>
+      <div className="outcomes-grid">{painPoints.map(({ Icon, title, description }, index) =>
+        <motion.article key={title} initial={reduce ? false : { opacity: 0, y: 56, filter: "blur(8px)" }} whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }} viewport={{ once: true, amount: .25 }} transition={{ duration: .85, ease, delay: index % 3 * .12 }}>
+          <span className="outcome-icon" aria-hidden="true"><Icon /></span>
+          <h3>{title}</h3>
+          <p>{description}</p>
+        </motion.article>
+      )}</div>
+    </section>
+
+    <motion.section className="my-story" id="story" {...reveal}>
+      <motion.div className="my-story-image" initial={reduce ? false : { clipPath: "inset(14% 14% 14% 14%)", scale: 1.12 }} whileInView={{ clipPath: "inset(0% 0% 0% 0%)", scale: 1 }} viewport={{ once: true, amount: .3 }} transition={{ duration: 1.3, ease }}><Image src="/hero-don-beach-walk.webp" alt="Ramith walking and talking on the beach" fill sizes="(max-width: 800px) 100vw, 54vw" /></motion.div>
+      <div className="my-story-copy">
+        <p className="section-index">MY STORY</p>
+        <h2>Hi, I’m <em>Ramith.</em></h2>
+        <p>I’m a Sri Lankan who grew up as a minority in Switzerland, and I was never the tallest guy in the room. I played tennis at a high level, and for years it was my whole life. Between training and online school, my social life simply didn’t exist.</p>
+        <p>At 19, that dream ended. And when I looked up, I realised how far behind I was. Guys my age had years of experience with people and with women. I had almost none. I didn’t know how to hold a real conversation, let alone attract a woman I liked.</p>
+        <p>That feeling of being so far behind became my motivation. I became obsessed with getting better with women and with people. For years I invested my time, my energy and my money into it. I read everything I could find, learned from mentors, and went out to practise again and again, until I understood why things work, not just what to do.</p>
+        <p>It changed far more than my dating life. I became more confident everywhere, more charismatic with people, someone others genuinely want to be around. And I proved to myself that <strong>skill beats looks.</strong></p>
+        <p>Then I put it all together into one method: The Charisma Ladder. Since 2019 I’ve used it to coach men around the world, one on one, online and in person.</p>
+        <button className="primary" onClick={() => setApply(true)}>Apply for coaching <Arrow /></button>
+      </div>
+    </motion.section>
+
+    <section className="how-section" id="method">
+      <motion.div className="how-head" {...reveal}><p className="section-index">MY METHOD</p><h2>The Charisma Ladder</h2><TitleRule /><p>One challenge a week, built for exactly where you are. A ladder for every part of the game:</p>
+        <div className="ladder-skills">{ladderSkills.map((skill, index) => <motion.span key={skill} className={skill === "And more" ? "skill-more" : undefined} initial={reduce ? false : { opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: .6, ease, delay: .2 + index * .07 }}>{skill}</motion.span>)}</div>
+      </motion.div>
+      <Ladder />
+    </section>
+
+    <section className="framework" aria-labelledby="framework-title">
+      <motion.div {...reveal}><p className="section-index">THE FRAMEWORK BEHIND IT</p></motion.div>
+      <h2 id="framework-title" className="framework-steps">{frameworkSteps.map((step, index) => <Fragment key={step}>{index > 0 && <motion.i aria-hidden="true" initial={reduce ? false : { scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: false, amount: .8 }} transition={{ duration: .5, ease, delay: index * .18 }} />}<motion.span initial={reduce ? false : { opacity: 0, y: 26, filter: "blur(8px)" }} whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }} viewport={{ once: false, amount: .8 }} transition={{ duration: .7, ease, delay: index * .18 }}>{step}</motion.span></Fragment>)}</h2>
+      <motion.p className="framework-copy" {...reveal}>Most men leave every conversation to chance. After years of practice, analysis and study, I put together my own framework. Five steps that take you from hello to a date, predictably. Inside the coaching, we go deep into every step until it becomes second nature.</motion.p>
+    </section>
+
+    <motion.section className="transformation" {...reveal}>
+      <div className="transformation-head"><h2>The Transformation</h2><TitleRule /><p>This is what changes when you commit.</p></div>
+      <div className="comparison" role="table" aria-label="Before and after coaching">
+        <div className="comparison-label before-label" role="columnheader">BEFORE</div>
+        <div className="comparison-label after-label" role="columnheader">AFTER</div>
+        {[
+          ...transformRows,
+        ].map(([before, after], index) => <motion.div className="comparison-row" role="row" key={before} initial={reduce ? false : { opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: .6 }} transition={{ duration: .7, ease, delay: index * .05 }}>
+          <div className="before-item" role="cell"><b aria-hidden="true">×</b><span>{before}</span></div>
+          <div className="after-item" role="cell"><b aria-hidden="true">✓</b><span>{after}</span></div>
+        </motion.div>)}
+      </div>
+    </motion.section>
+
+    <section className="outcomes" aria-labelledby="ways-title" id="coaching">
+      <motion.div className="outcomes-head" {...reveal}>
+        <h2 id="ways-title">Ways to work with me</h2><TitleRule />
+        <p>One method, three formats. We choose the right one for you on your call.</p>
+      </motion.div>
+      <div className="outcomes-grid">{ways.map(({ Icon, badge, title, description }, index) =>
+        <motion.article className="way-card" key={title} initial={reduce ? false : { opacity: 0, y: 56, filter: "blur(8px)" }} whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }} viewport={{ once: true, amount: .25 }} transition={{ duration: .85, ease, delay: index % 3 * .12 }}>
+          <span className="way-badge">{badge}</span><span className="outcome-icon" aria-hidden="true"><Icon /></span>
+          <h3>{title}</h3>
+          <p>{description}</p>
+        </motion.article>
+      )}</div>
+    </section>
+
+    <section className="fit-section" aria-label="Who coaching is and is not for">
+      <div className="fit-comparison">
+        <div className="fit-panel fit-panel-positive">
+          <header className="fit-head fit-head-positive"><h2>This is for you if…</h2><p>You’ll see yourself in more than one of these.</p></header>
+          {fitItems.map((item, index) => <motion.div className="fit-cell fit-cell-positive" key={item} initial={reduce ? false : { opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: .7 }} transition={{ duration: .34, delay: index * .045 }}><CheckCircle2 aria-hidden="true"/><span>{item}</span></motion.div>)}
+        </div>
+        <div className="fit-panel fit-panel-negative">
+          <header className="fit-head fit-head-negative"><h2>This is not for you if…</h2><p>I only work with men who are ready to act.</p></header>
+          {notFitItems.map((item, index) => <motion.div className="fit-cell fit-cell-negative" key={item} initial={reduce ? false : { opacity: 0, x: 10 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: .7 }} transition={{ duration: .34, delay: index * .045 }}><XCircle aria-hidden="true"/><span>{item}</span></motion.div>)}
+        </div>
+      </div>
+    </section>
+
+    <section className="faq" id="faq"><motion.div className="faq-head" {...reveal}><p className="section-index">FAQ</p><h2>Frequently asked<br/><em>questions.</em></h2></motion.div><div className="faq-list">{faqs.map(([question,answer],i)=><motion.div className={`faq-item${openFaq === i ? " open" : ""}`} key={question} {...reveal} transition={{ duration:.4, delay:i*.05 }}><button className="faq-question" type="button" aria-expanded={openFaq === i} aria-controls={`faq-answer-${i}`} onClick={() => setOpenFaq(openFaq === i ? null : i)}><span>{question}</span><b aria-hidden="true">+</b></button><div className="faq-answer-shell"><button id={`faq-answer-${i}`} className="faq-answer" type="button" tabIndex={openFaq === i ? 0 : -1} onClick={() => setOpenFaq(null)}><span>{answer.split("\n\n").map((paragraph, index) => <Fragment key={paragraph}>{index > 0 && <><br/><br/></>}{paragraph}</Fragment>)}</span></button></div></motion.div>)}</div></section>
 
     <section className="final-cta"><motion.div {...reveal}><h2>A few months<br/><em>from now...</em></h2><p className="final-cta-copy">You’ll either wish you had started today, or be grateful you did.</p><p className="final-cta-note">Limited spots available each month.</p><button className="primary" onClick={() => setApply(true)}>Apply for 1-on-1 coaching <Arrow /></button></motion.div></section>
-    <footer><a className="wordmark" href="#top">DON <i>RAMITH</i></a><p>CONFIDENCE · AUTHENTICITY · CONNECTION</p><div role="navigation" aria-label="Social links"><a href="https://www.instagram.com/donramith/" target="_blank" rel="noreferrer">Instagram</a><a href="https://youtube.com/@donramith?sub_confirmation=1" target="_blank" rel="noreferrer">YouTube</a><span>© 2026</span></div></footer>
+    <footer><a className="wordmark" href="#top">DON <i>RAMITH</i></a><p>SKILL BEATS LOOKS · CHOOSE FROM ABUNDANCE</p><div role="navigation" aria-label="Social links"><a href="https://www.instagram.com/donramith/" target="_blank" rel="noreferrer">Instagram</a><a href="https://youtube.com/@donramith?sub_confirmation=1" target="_blank" rel="noreferrer">YouTube</a><span>© 2026</span></div></footer>
     <Application open={apply} close={() => setApply(false)} />
   </main>;
 }
