@@ -4,6 +4,17 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://donramith.vercel.app"),
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "Don Ramith",
+    title: "Don Ramith | Confidence & Charisma Coach",
+    description: "Confident at work, but freeze around women? Skill beats looks. One-on-one mentorship with Ramith, online or in person.",
+    images: [{ url: "/hero-don-beach-walk.webp", alt: "Ramith on the beach" }],
+  },
+  twitter: { card: "summary_large_image" },
   title: "Don Ramith | Confidence & Charisma Coach",
   description:
     "Confident at work, but freeze around women? Skill beats looks. One-on-one mentorship with Ramith, online or in person.",
