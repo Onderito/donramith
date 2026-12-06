@@ -4,7 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://donramith.vercel.app"),
+  metadataBase: new URL("https://donramith.com"),
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
