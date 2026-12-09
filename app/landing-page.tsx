@@ -10,16 +10,16 @@ import Script from "next/script";
 import { FormEvent, Fragment, useEffect, useRef, useState } from "react";
 
 const outcomes = [
-  "Build an abundant dating life with more options, opportunities and dates with women I'm attracted to.",
-  "Become confident and charismatic around women, express my interest naturally, and create genuine attraction, chemistry and deeper connections.",
-  "Find an amazing woman and build the meaningful relationship I've always wanted.",
+  { title: "More options and dates", text: "Build an abundant dating life with more options, opportunities and dates with women I'm attracted to." },
+  { title: "Confidence and attraction", text: "Become confident and charismatic around women, express my interest naturally, and create genuine attraction, chemistry and deeper connections." },
+  { title: "The right relationship", text: "Find an amazing woman and build the meaningful relationship I've always wanted." },
 ];
 const challenges = [
-  "I struggle to approach women and make the first move.",
-  "I fear rejection and often hesitate or struggle to handle it.",
-  "I struggle to flirt, create attraction and move beyond friendly conversations.",
-  "I often don't know what to say or run out of things to talk about.",
-  "I lack confidence and tend to overthink my interactions with women.",
+  { title: "Approaching", text: "I struggle to approach women and make the first move." },
+  { title: "Fear of rejection", text: "I fear rejection and often hesitate or struggle to handle it." },
+  { title: "Stuck in the friend zone", text: "I struggle to flirt, create attraction and move beyond friendly conversations." },
+  { title: "Running out of things to say", text: "I often don't know what to say or run out of things to talk about." },
+  { title: "Overthinking", text: "I lack confidence and tend to overthink my interactions with women." },
 ];
 const attempts = [
   "Dating apps and online dating.",
@@ -30,24 +30,26 @@ const attempts = [
   "Nothing specific yet.",
 ];
 const importanceLevels = [
-  "Extremely important. I'm ready to make a change.",
-  "Very important. I don't want things to stay the same.",
-  "Somewhat important. I'm exploring my options.",
+  { title: "Extremely important.", text: "I'm ready to make a change." },
+  { title: "Very important.", text: "I don't want things to stay the same." },
+  { title: "Somewhat important.", text: "I'm exploring my options." },
 ];
+const labelOf = (option: { title: string; text: string }) => `${option.title} ${option.text}`;
+const notReady = labelOf(importanceLevels[2]);
 const readinessLevels = ["Immediately. I'm ready to get started.", "Within the next 2 weeks.", "Within the next 30 days.", "More than 30 days from now."];
 const investments = [
   { value: "Yes", title: "Yes", text: "I'm committed to becoming the man I want to be and creating the dating life I deserve." },
   { value: "Maybe (payment plan or lighter start)", title: "Maybe", text: "I don't have $3,000 upfront, so I'd need a payment plan or a lighter starting option, but I am serious about investing in myself." },
   { value: "No", title: "No", text: "I am not in a financial position to invest right now." },
 ];
-type ApplicationData = { firstName: string; lastName: string; email: string; phone: string; instagram: string; city: string; occupation: string; outcome: string; challenge: string; tried: string[]; importance: string; readiness: string; investment: string };
+type ApplicationData = { firstName: string; lastName: string; email: string; phone: string; instagram: string; city: string; country: string; occupation: string; outcome: string; challenge: string; tried: string[]; importance: string; readiness: string; investment: string };
 const calendarUrl = process.env.NEXT_PUBLIC_CALENDAR_URL || "https://calendly.com/don-ramith7/30min";
 const calendarEmbedUrl = new URL(calendarUrl);
 const usesCalendly = ["calendly.com", "www.calendly.com"].includes(calendarEmbedUrl.hostname);
 if (usesCalendly) calendarEmbedUrl.searchParams.set("hide_event_type_details", "1");
 type CalendlyWindow = Window & { Calendly?: { initInlineWidget: (options: { url: string; parentElement: HTMLElement }) => void } };
 
-const initialForm: ApplicationData = { firstName: "", lastName: "", email: "", phone: "", instagram: "", city: "", occupation: "", outcome: "", challenge: "", tried: [], importance: "", readiness: "", investment: "" };
+const initialForm: ApplicationData = { firstName: "", lastName: "", email: "", phone: "", instagram: "", city: "", country: "", occupation: "", outcome: "", challenge: "", tried: [], importance: "", readiness: "", investment: "" };
 const testimonials = ["1.mp4", "6.mp4", "2.mp4", "diego.mp4", "3.mp4", "5.mp4"];
 const painPoints = [
   { Icon: Eye, title: "You see her. You don’t approach.", description: "Your pulse rises, you find a reason to wait, and the moment passes. Then she stays on your mind for the rest of the day." },
@@ -246,6 +248,9 @@ function Application({ open, started, close }: { open: boolean; started: boolean
   const [notYet, setNotYet] = useState(false);
   const [booked, setBooked] = useState(false);
   const [phoneCountry, setPhoneCountry] = useState<CountryCode>("FR");
+  const [cities, setCities] = useState<string[]>([]);
+  const cityQuery = data.city.trim().toLowerCase();
+  const citySuggestions = cityQuery ? cities.filter(city => city.toLowerCase().startsWith(cityQuery)).concat(cities.filter(city => !city.toLowerCase().startsWith(cityQuery) && city.toLowerCase().includes(cityQuery))).slice(0, 40) : cities.slice(0, 40);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -268,15 +273,23 @@ function Application({ open, started, close }: { open: boolean; started: boolean
   const parsedPhone = parsePhoneNumberFromString(data.phone, phoneCountry);
   const phoneValid = Boolean(parsedPhone?.isValid());
   const emailValid = isValidEmail(data.email);
-  const contactValid = data.firstName.trim().length > 1 && data.lastName.trim().length > 1 && emailValid && phoneValid && data.city.trim().length > 1 && data.occupation.trim().length > 1;
+  const contactValid = data.firstName.trim().length > 1 && data.lastName.trim().length > 1 && emailValid && phoneValid && data.country !== "" && data.city.trim().length > 1 && data.occupation.trim().length > 1;
   const valid = [true, Boolean(data.outcome), Boolean(data.challenge), contactValid, data.tried.length > 0, Boolean(data.importance), Boolean(data.readiness), Boolean(data.investment)][step];
-  const disqualified = data.importance === importanceLevels[2] || data.investment === "No";
+  const disqualified = data.importance === notReady || data.investment === "No";
   const showBooking = complete && !notYet && !declined && !booked;
 
   function choose(field: "outcome" | "challenge" | "importance" | "readiness", value: string, nextStep: number) {
     setData(current => ({ ...current, [field]: value }));
-    if (field === "importance" && value === importanceLevels[2]) { window.setTimeout(() => finish({ ...data, importance: value }), reduce ? 0 : 180); return; }
+    if (field === "importance" && value === notReady) { window.setTimeout(() => finish({ ...data, importance: value }), reduce ? 0 : 180); return; }
     window.setTimeout(() => setStep(nextStep), reduce ? 0 : 180);
+  }
+
+  function pickCountry(name: string) {
+    const code = countries.find(country => country.name === name)?.code;
+    setData(current => ({ ...current, country: name, city: "", phone: current.phone }));
+    setCities([]);
+    if (code && !data.phone) setPhoneCountry(code);
+    if (code) fetch(`/cities/${code}.json`).then(response => response.ok ? response.json() : []).then((list: string[]) => setCities(list)).catch(() => setCities([]));
   }
 
   function toggleTried(value: string) {
@@ -289,7 +302,7 @@ function Application({ open, started, close }: { open: boolean; started: boolean
   }
 
   async function finish(answers: ApplicationData) {
-    const stop = answers.importance === importanceLevels[2] || answers.investment === "No";
+    const stop = answers.importance === notReady || answers.investment === "No";
     setSubmitting(true); setError("");
     try {
       const response = await fetch("/api/apply", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...answers, tried: answers.tried.join(", "), phone: parsedPhone?.number || answers.phone, status: stop ? "NOT YET" : "QUALIFIED" }) });
@@ -318,13 +331,13 @@ function Application({ open, started, close }: { open: boolean; started: boolean
           <AnimatePresence mode="wait" initial={false}>
             <motion.div className="question" key={step} initial={reduce ? false : { opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: .22 }}>
               {step === 0 && <><h2 className="long">Are you happy to answer 7 quick questions so we can find the best solution for your dating goals?</h2><div className="choices consent-choices"><button type="button" onClick={() => setStep(1)}><span>Absolutely</span><b>↗</b></button><button type="button" onClick={() => setDeclined(true)}><span>Not really</span><b>×</b></button></div></>}
-              {step === 1 && <><h2 className="long">What is the #1 outcome you want to achieve in your dating life over the next 90 days?</h2><div className="choices">{outcomes.map(value => <button type="button" className={data.outcome === value ? "selected" : ""} onClick={() => choose("outcome", value, 2)} key={value}><span>{value}</span><b>{data.outcome === value ? "✓" : "↗"}</b></button>)}</div></>}
-              {step === 2 && <><h2 className="long">What is the main bottleneck currently holding you back from having the dating life you want?</h2><div className="choices">{challenges.map(value => <button type="button" className={data.challenge === value ? "selected" : ""} onClick={() => choose("challenge", value, 3)} key={value}><span>{value}</span><b>{data.challenge === value ? "✓" : "↗"}</b></button>)}</div></>}
-              {step === 3 && <><h2>Where can I reach you?</h2><p className="question-intro"><em>(Note: This data is not shared with 3rd parties)</em></p><div className="contact-grid"><label>First Name<input autoComplete="given-name" value={data.firstName} onChange={e => setData({ ...data, firstName: e.target.value })} placeholder="First Name" /></label><label>Last Name<input autoComplete="family-name" value={data.lastName} onChange={e => setData({ ...data, lastName: e.target.value })} placeholder="Last Name" /></label><label className="email-field-label">Email Address<input className={data.email ? emailValid ? "valid" : "invalid" : ""} type="email" autoComplete="email" aria-invalid={data.email ? !emailValid : undefined} value={data.email} onChange={e => setData({ ...data, email: e.target.value })} placeholder="Email Address" />{data.email && <small className={`validation-status ${emailValid ? "valid" : "invalid"}`}>{emailValid ? "Valid email address" : "Enter a valid email address"}</small>}</label><label className="phone-field-label">Phone Number / WhatsApp<div className={`phone-input-shell${data.phone ? phoneValid ? " valid" : " invalid" : ""}`}><select aria-label="Country calling code" value={phoneCountry} onChange={e => { setPhoneCountry(e.target.value as CountryCode); setData({ ...data, phone: "" }); }}>{countries.map(country => <option value={country.code} key={country.code}>{country.name} +{country.callingCode}</option>)}</select><input type="tel" inputMode="tel" autoComplete="tel-national" aria-invalid={data.phone ? !phoneValid : undefined} value={data.phone} onChange={e => setData({ ...data, phone: new AsYouType(phoneCountry).input(e.target.value) })} placeholder="Phone Number / WhatsApp" /></div>{data.phone && <small className={`validation-status ${phoneValid ? "valid" : "invalid"}`}>{phoneValid ? "Valid phone number" : "Enter a valid phone number"}</small>}</label><label>City and country<input autoComplete="address-level2" value={data.city} onChange={e => setData({ ...data, city: e.target.value })} placeholder="City and country" /></label><label>Occupation<input autoComplete="organization-title" value={data.occupation} onChange={e => setData({ ...data, occupation: e.target.value })} placeholder="Occupation" /></label><label className="wide">Instagram Handle (@)<input autoComplete="off" value={data.instagram} onChange={e => setData({ ...data, instagram: e.target.value })} placeholder="Instagram Handle (@)" /></label></div></>}
+              {step === 1 && <><h2 className="long">What is the #1 outcome you want to achieve in your dating life over the next 90 days?</h2><div className="choices titled-choices">{outcomes.map(option => { const value = labelOf(option); return <button type="button" className={data.outcome === value ? "selected" : ""} onClick={() => choose("outcome", value, 2)} key={value}><span><strong>{option.title}</strong><small>{option.text}</small></span><b>{data.outcome === value ? "✓" : "↗"}</b></button>; })}</div></>}
+              {step === 2 && <><h2 className="long">What is the main bottleneck currently holding you back from having the dating life you want?</h2><div className="choices titled-choices">{challenges.map(option => { const value = labelOf(option); return <button type="button" className={data.challenge === value ? "selected" : ""} onClick={() => choose("challenge", value, 3)} key={value}><span><strong>{option.title}</strong><small>{option.text}</small></span><b>{data.challenge === value ? "✓" : "↗"}</b></button>; })}</div></>}
+              {step === 3 && <><h2>Where can I reach you?</h2><p className="question-intro"><em>(Note: This data is not shared with 3rd parties)</em></p><div className="contact-grid"><label>First Name<input autoComplete="given-name" value={data.firstName} onChange={e => setData({ ...data, firstName: e.target.value })} placeholder="First Name" /></label><label>Last Name<input autoComplete="family-name" value={data.lastName} onChange={e => setData({ ...data, lastName: e.target.value })} placeholder="Last Name" /></label><label className="email-field-label">Email Address<input className={data.email ? emailValid ? "valid" : "invalid" : ""} type="email" autoComplete="email" aria-invalid={data.email ? !emailValid : undefined} value={data.email} onChange={e => setData({ ...data, email: e.target.value })} placeholder="Email Address" />{data.email && <small className={`validation-status ${emailValid ? "valid" : "invalid"}`}>{emailValid ? "Valid email address" : "Enter a valid email address"}</small>}</label><label className="phone-field-label">Phone Number / WhatsApp<div className={`phone-input-shell${data.phone ? phoneValid ? " valid" : " invalid" : ""}`}><select aria-label="Country calling code" value={phoneCountry} onChange={e => { setPhoneCountry(e.target.value as CountryCode); setData({ ...data, phone: "" }); }}>{countries.map(country => <option value={country.code} key={country.code}>{country.name} +{country.callingCode}</option>)}</select><input type="tel" inputMode="tel" autoComplete="tel-national" aria-invalid={data.phone ? !phoneValid : undefined} value={data.phone} onChange={e => setData({ ...data, phone: new AsYouType(phoneCountry).input(e.target.value) })} placeholder="Phone Number / WhatsApp" /></div>{data.phone && <small className={`validation-status ${phoneValid ? "valid" : "invalid"}`}>{phoneValid ? "Valid phone number" : "Enter a valid phone number"}</small>}</label><label>Country<select className={data.country ? "" : "empty"} autoComplete="country-name" value={data.country} onChange={e => pickCountry(e.target.value)}><option value="">Choose your country</option>{countries.map(country => <option value={country.name} key={country.code}>{country.name}</option>)}</select></label><label>City<input list="city-options" autoComplete="off" disabled={!data.country} value={data.city} onChange={e => setData({ ...data, city: e.target.value })} placeholder={data.country ? "Start typing your city" : "Choose your country first"} /><datalist id="city-options">{citySuggestions.map(city => <option value={city} key={city} />)}</datalist></label><label>Occupation<input autoComplete="organization-title" value={data.occupation} onChange={e => setData({ ...data, occupation: e.target.value })} placeholder="Occupation" /></label><label className="wide">Instagram Handle (@)<input autoComplete="off" value={data.instagram} onChange={e => setData({ ...data, instagram: e.target.value })} placeholder="Instagram Handle (@)" /></label></div></>}
               {step === 4 && <><h2 className="long">What have you already tried to improve your dating life?</h2><p className="question-intro"><em>(you can select multiple answers)</em></p><div className="choices">{attempts.map(value => <button type="button" aria-pressed={data.tried.includes(value)} className={data.tried.includes(value) ? "selected" : ""} onClick={() => toggleTried(value)} key={value}><span>{value}</span><b>{data.tried.includes(value) ? "✓" : "+"}</b></button>)}</div></>}
-              {step === 5 && <><h2 className="long">How important is it for you to improve your dating life right now?</h2><div className="choices">{importanceLevels.map(value => <button type="button" className={data.importance === value ? "selected" : ""} onClick={() => choose("importance", value, 6)} key={value}><span>{value}</span><b>{data.importance === value ? "✓" : "↗"}</b></button>)}</div></>}
-              {step === 6 && <><h2 className="long">When would you be ready to start coaching?</h2><div className="choices">{readinessLevels.map(value => <button type="button" className={data.readiness === value ? "selected" : ""} onClick={() => choose("readiness", value, 7)} key={value}><span>{value}</span><b>{data.readiness === value ? "✓" : "↗"}</b></button>)}</div></>}
-              {step === 7 && <><p className="question-intro investment-intro">My 1 on 1 mentorship is a personalized, hands on coaching program designed to take you from where you are now to a life of confidence, choice and abundance in your dating life.<br/><br/><strong>My private coaching programs start at $3,000 USD.</strong></p><h2 className="long longest">If we determine that my coaching is the right solution to help you get from where you are now to the abundant dating life you want, would you be in a position to invest in making that happen?</h2><div className="choices budget-choices">{investments.map(option => <button type="button" className={data.investment === option.value ? "selected" : ""} onClick={() => setData({ ...data, investment: option.value })} key={option.value}><span><strong>{option.title}</strong><small>{option.text}</small></span><b>{data.investment === option.value ? "✓" : "↗"}</b></button>)}</div></>}
+              {step === 5 && <><h2 className="long">How important is it for you to improve your dating life right now?</h2><div className="choices titled-choices">{importanceLevels.map(option => { const value = labelOf(option); return <button type="button" className={data.importance === value ? "selected" : ""} onClick={() => choose("importance", value, 6)} key={value}><span><strong>{option.title}</strong><small>{option.text}</small></span><b>{data.importance === value ? "✓" : "↗"}</b></button>; })}</div></>}
+              {step === 6 && <><h2 className="long">When would you be ready to start working on your dating life?</h2><div className="choices">{readinessLevels.map(value => <button type="button" className={data.readiness === value ? "selected" : ""} onClick={() => choose("readiness", value, 7)} key={value}><span>{value}</span><b>{data.readiness === value ? "✓" : "↗"}</b></button>)}</div></>}
+              {step === 7 && <><div className="offer-card"><p className="offer-label">Premium 1 on 1 mentorship</p><p className="offer-promise">From where you are now to a life of confidence, choice and abundance in your dating life.</p><ul><li>Fully personalized to you</li><li>Hands on, working directly with me</li></ul><p className="offer-price">Programs start at $3,000 USD</p></div><h2 className="long">If we determine that my coaching is the right fit for you, are you in a position to invest in making that happen?</h2><div className="choices budget-choices">{investments.map(option => <button type="button" className={data.investment === option.value ? "selected" : ""} onClick={() => setData({ ...data, investment: option.value })} key={option.value}><span><strong>{option.title}</strong><small>{option.text}</small></span><b>{data.investment === option.value ? "✓" : "↗"}</b></button>)}</div></>}
             </motion.div>
           </AnimatePresence>
           {error && <p className="form-error" role="alert">{error}</p>}

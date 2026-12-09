@@ -136,3 +136,18 @@ body.locked .scroll-progress{opacity:0}
 .question{overflow-x:hidden;overflow-wrap:break-word}
 .question h2.longest{font-size:clamp(24px,2.8vw,34px)}
 @media(max-width:800px){.question{padding-right:10px}.question h2.longest{font-size:22px;line-height:1.15}}
+
+/* Answers with a bold title and a small sentence under it */
+.titled-choices button span{display:flex;flex-direction:column;gap:4px}
+.titled-choices button strong{font-size:15px;color:var(--text)}
+.titled-choices button small{font-size:13px;line-height:1.45;color:var(--muted)}
+/* Money question: premium offer card */
+.offer-card{border:1px solid rgba(103,184,121,.35);background:linear-gradient(180deg,rgba(103,184,121,.10),#181a20 65%);border-radius:10px;padding:15px 16px;margin:4px 0 22px;max-width:640px}
+.offer-card p{margin:0}.offer-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8fd6a0;margin-bottom:10px!important}
+.offer-promise{font-weight:700;font-size:17px;line-height:1.35;color:var(--text);margin-bottom:8px!important}
+.offer-card ul{margin:0;padding:0}.offer-card li{list-style:none;position:relative;padding-left:24px;margin:7px 0;font-size:15px;line-height:1.45;color:var(--text)}.offer-card li:before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:700}
+.offer-price{border-top:1px solid rgba(255,255,255,.08);margin-top:12px!important;padding-top:11px;font-size:14px;color:var(--muted)}
+/* Country dropdown and city field */
+.contact-grid select{width:100%;background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--line);font:inherit;font-size:16px;padding:12px 2px;outline:0}
+.contact-grid select.empty{color:#7c7e86}.contact-grid select option{background:#181a20;color:var(--text)}
+.contact-grid input:disabled{opacity:.5}
