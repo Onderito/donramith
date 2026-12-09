@@ -9,29 +9,45 @@ import Image from "next/image";
 import Script from "next/script";
 import { FormEvent, Fragment, useEffect, useRef, useState } from "react";
 
+const outcomes = [
+  "An abundant dating life with more options and more dates with women I'm attracted to",
+  "Confidence and charisma around women, with real attraction and chemistry",
+  "Finding an amazing woman and building the relationship I've always wanted",
+];
 const challenges = [
-  "I struggle with the open (Approach Anxiety)",
-  "I do not know what to say",
-  "My conversations are too platonic",
-  "I lack confidence",
-  "Other",
+  "I struggle to approach women and make the first move",
+  "I fear rejection and often hesitate",
+  "I struggle to flirt and move beyond friendly conversations",
+  "I don't know what to say or run out of things to talk about",
+  "I lack confidence and overthink my interactions with women",
 ];
-const importanceLevels = ["Very important", "Important", "Not important"];
-const budgets = [
-  "I am ready and able to invest $5,000+ USD for maximum 1-on-1 support.",
-  "I can comfortably invest $3,000 USD to get fully transformed.",
-  "It's a stretch, but I can invest $1,000 – $2,500 USD right now.",
-  "My budget is around $500 USD to get started.",
-  "I DON'T have the finances to invest in myself.",
+const attempts = [
+  "Dating apps",
+  "Videos or dating advice online",
+  "Books or courses",
+  "Approaching women in real life",
+  "Working with a dating coach",
+  "Nothing specific yet",
 ];
-type ApplicationData = { firstName: string; lastName: string; email: string; phone: string; instagram: string; challenge: string; importance: string; budget: string };
+const importanceLevels = [
+  "Extremely important. I'm ready to make a change.",
+  "Very important. I don't want things to stay the same.",
+  "Somewhat important. I'm exploring my options.",
+];
+const readinessLevels = ["Immediately", "Within the next 2 weeks", "Within the next 30 days", "More than 30 days from now"];
+const investments = [
+  { value: "Yes", title: "Yes.", text: "I'm committed to becoming the man I want to be." },
+  { value: "Maybe (payment plan)", title: "Maybe.", text: "I'd need a payment plan, but I'm serious about investing in myself." },
+  { value: "No", title: "No.", text: "I'm not in a position to invest right now." },
+];
+type ApplicationData = { firstName: string; lastName: string; email: string; phone: string; instagram: string; city: string; occupation: string; outcome: string; challenge: string; tried: string[]; importance: string; readiness: string; investment: string };
 const calendarUrl = process.env.NEXT_PUBLIC_CALENDAR_URL || "https://calendly.com/don-ramith7/30min";
 const calendarEmbedUrl = new URL(calendarUrl);
 const usesCalendly = ["calendly.com", "www.calendly.com"].includes(calendarEmbedUrl.hostname);
 if (usesCalendly) calendarEmbedUrl.searchParams.set("hide_event_type_details", "1");
 type CalendlyWindow = Window & { Calendly?: { initInlineWidget: (options: { url: string; parentElement: HTMLElement }) => void } };
 
-const initialForm: ApplicationData = { firstName: "", lastName: "", email: "", phone: "", instagram: "", challenge: "", importance: "", budget: "" };
+const initialForm: ApplicationData = { firstName: "", lastName: "", email: "", phone: "", instagram: "", city: "", occupation: "", outcome: "", challenge: "", tried: [], importance: "", readiness: "", investment: "" };
 const testimonials = ["1.mp4", "6.mp4", "2.mp4", "diego.mp4", "3.mp4", "5.mp4"];
 const painPoints = [
   { Icon: Eye, title: "You see her. You don’t approach.", description: "Your pulse rises, you find a reason to wait, and the moment passes. Then she stays on your mind for the rest of the day." },
@@ -227,6 +243,8 @@ function Application({ open, started, close }: { open: boolean; started: boolean
   const [submitting, setSubmitting] = useState(false);
   const [complete, setComplete] = useState(false);
   const [declined, setDeclined] = useState(false);
+  const [notYet, setNotYet] = useState(false);
+  const [booked, setBooked] = useState(false);
   const [phoneCountry, setPhoneCountry] = useState<CountryCode>("FR");
   const [error, setError] = useState("");
 
@@ -238,59 +256,86 @@ function Application({ open, started, close }: { open: boolean; started: boolean
     return () => { document.body.classList.remove("locked"); window.removeEventListener("keydown", onKey); };
   }, [open, close]);
 
+  useEffect(() => {
+    if (!usesCalendly) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin === calendarEmbedUrl.origin && event.data?.event === "calendly.event_scheduled") setBooked(true);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
   const parsedPhone = parsePhoneNumberFromString(data.phone, phoneCountry);
   const phoneValid = Boolean(parsedPhone?.isValid());
   const emailValid = isValidEmail(data.email);
-  const contactValid = data.firstName.trim().length > 1 && data.lastName.trim().length > 1 && emailValid && phoneValid;
-  const valid = [true, Boolean(data.challenge), Boolean(data.importance), contactValid, Boolean(data.budget)][step];
-  const cannotInvest = data.budget === budgets[4];
-  const showBooking = complete && !cannotInvest && !declined;
+  const contactValid = data.firstName.trim().length > 1 && data.lastName.trim().length > 1 && emailValid && phoneValid && data.city.trim().length > 1 && data.occupation.trim().length > 1;
+  const valid = [true, Boolean(data.outcome), Boolean(data.challenge), contactValid, data.tried.length > 0, Boolean(data.importance), Boolean(data.readiness), Boolean(data.investment)][step];
+  const disqualified = data.importance === importanceLevels[2] || data.investment === "No";
+  const showBooking = complete && !notYet && !declined && !booked;
 
-  function choose(field: "challenge" | "importance", value: string, nextStep: number) {
+  function choose(field: "outcome" | "challenge" | "importance" | "readiness", value: string, nextStep: number) {
     setData(current => ({ ...current, [field]: value }));
+    if (field === "importance" && value === importanceLevels[2]) { window.setTimeout(() => finish({ ...data, importance: value }), reduce ? 0 : 180); return; }
     window.setTimeout(() => setStep(nextStep), reduce ? 0 : 180);
   }
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (step < 4) return setStep(step + 1);
+  function toggleTried(value: string) {
+    setData(current => {
+      const none = attempts[attempts.length - 1];
+      if (value === none) return { ...current, tried: current.tried.includes(none) ? [] : [none] };
+      const tried = current.tried.filter(item => item !== none);
+      return { ...current, tried: tried.includes(value) ? tried.filter(item => item !== value) : [...tried, value] };
+    });
+  }
+
+  async function finish(answers: ApplicationData) {
+    const stop = answers.importance === importanceLevels[2] || answers.investment === "No";
     setSubmitting(true); setError("");
     try {
-      const response = await fetch("/api/apply", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...data, phone: parsedPhone?.number || data.phone }) });
+      const response = await fetch("/api/apply", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...answers, tried: answers.tried.join(", "), phone: parsedPhone?.number || answers.phone, status: stop ? "NOT YET" : "QUALIFIED" }) });
       const result = await response.json() as { error?: string };
       if (!response.ok) throw new Error(result.error || "Unable to send your application.");
-      setComplete(true);
+      setNotYet(stop); setComplete(true);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to send your application."); }
     finally { setSubmitting(false); }
   }
 
-  function resetAndClose() { close(); setTimeout(() => { setStep(0); setData(initialForm); setComplete(false); setDeclined(false); setPhoneCountry("FR"); setError(""); }, 250); }
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (step < 7) return setStep(step + 1);
+    finish(data);
+  }
+
+  function resetAndClose() { close(); setTimeout(() => { setStep(0); setData(initialForm); setComplete(false); setDeclined(false); setNotYet(false); setBooked(false); setPhoneCountry("FR"); setError(""); }, 250); }
 
   return <AnimatePresence initial={false}>
     <motion.div className="modal" data-lenis-prevent data-open={open} aria-hidden={!open} inert={!open} initial={false} animate={{ opacity: open ? 1 : 0 }}>
-      <motion.div className="modal-card" role="dialog" aria-modal={open} aria-label="Coaching application"
+      <motion.div className="modal-card" role="dialog" aria-modal={open} aria-label="Book your call"
         initial={false} animate={{ y: open ? 0 : 18 }} transition={{ duration: reduce ? 0 : .26 }}>
         <header className="modal-top"><button className="wordmark wordmark-button" type="button" onClick={resetAndClose}>DON <i>RAMITH</i></button><button className="close" onClick={resetAndClose} aria-label="Close application">×</button></header>
-        {declined ? <div className="complete no-finances"><div className="complete-mark">✓</div><h2>Thank you for coming by!</h2><p>I’m really glad you visited. Make full use of my free content, keep leveling up, and I’ll be here whenever the time is right for you.</p><div className="complete-actions"><a className="primary" href="https://www.instagram.com/donramith/" target="_blank" rel="noreferrer">Follow on Instagram <Arrow /></a><a className="secondary" href="https://youtube.com/@donramith?sub_confirmation=1" target="_blank" rel="noreferrer">Subscribe on YouTube <Arrow /></a><button type="button" onClick={resetAndClose}>Back to the website</button></div></div> : !complete ? <form className="form" onSubmit={submit}>
-          <div className="progress"><span>{String(step + 1).padStart(2, "0")} / 05</span><div><i style={{ width: `${(step + 1) * 20}%` }} /></div><span>~2 MIN</span></div>
+        {declined || (complete && notYet) ? <div className="complete no-finances"><div className="complete-mark">✓</div><h2>Thank you for coming by!</h2><p>I’m really glad you visited. Make full use of my free content, keep leveling up, and I’ll be here whenever the time is right for you.</p><div className="complete-actions"><a className="primary" href="https://www.instagram.com/donramith/" target="_blank" rel="noreferrer">Follow on Instagram <Arrow /></a><a className="secondary" href="https://youtube.com/@donramith?sub_confirmation=1" target="_blank" rel="noreferrer">Subscribe on YouTube <Arrow /></a><button type="button" onClick={resetAndClose}>Back to the website</button></div></div> : booked ? <div className="complete booked"><div className="complete-mark">✓</div><h2>You’re booked!</h2><p className="booked-lead"><strong>Congratulations on taking the first step towards creating the dating life you want.</strong></p><p>Most men keep putting it off. You’ve decided to take action. That’s something to be proud of.</p><p>I’m looking forward to speaking with you and mapping out how we’ll make your goals a reality.</p><p>Your calendar invitation is on its way. If you don’t see it within a few minutes, check your spam or promotions folder.</p><p className="booked-lead"><strong>See you on the call!</strong></p><p className="booked-help">Didn’t receive your invite? Message me on Instagram <a href="https://www.instagram.com/donramith/" target="_blank" rel="noreferrer"><strong>@donramith</strong></a>.</p><div className="complete-actions"><button type="button" onClick={resetAndClose}>Back to the website</button></div></div> : !complete ? <form className="form" onSubmit={submit}>
+          <div className="progress"><span>{step === 0 ? "START" : `${String(step).padStart(2, "0")} / 07`}</span><div><i style={{ width: `${(step / 7) * 100}%` }} /></div><span>~2 MIN</span></div>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div className="question" key={step} initial={reduce ? false : { opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: .22 }}>
-              {step === 0 && <><p className="eyebrow">BEFORE WE BEGIN</p><h2>Are you willing to answer an additional 4 questions to find the best solution for your dating struggles?</h2><div className="choices consent-choices"><button type="button" onClick={() => setStep(1)}><span>Yes</span><b>↗</b></button><button type="button" onClick={() => setDeclined(true)}><span>No</span><b>×</b></button></div></>}
-              {step === 1 && <><p className="eyebrow">YOUR STARTING POINT</p><h2>What&apos;s the #1 thing holding you back with women right now?</h2><div className="choices">{challenges.map(value => <button type="button" className={data.challenge === value ? "selected" : ""} onClick={() => choose("challenge", value, 2)} key={value}><span>{value}</span><b>{data.challenge === value ? "✓" : "↗"}</b></button>)}</div></>}
-              {step === 2 && <><p className="eyebrow">YOUR PRIORITY</p><h2>How important is it for you to change this now?</h2><div className="choices">{importanceLevels.map(value => <button type="button" className={data.importance === value ? "selected" : ""} onClick={() => choose("importance", value, 3)} key={value}><span>{value}</span><b>{data.importance === value ? "✓" : "↗"}</b></button>)}</div></>}
-              {step === 3 && <><p className="eyebrow">STAY IN TOUCH</p><h2>Where can we reach you?</h2><p className="question-intro"><em>(Note: This data is not shared with 3rd parties)</em></p><div className="contact-grid"><label>First Name<input autoComplete="given-name" value={data.firstName} onChange={e => setData({ ...data, firstName: e.target.value })} placeholder="First Name" /></label><label>Last Name<input autoComplete="family-name" value={data.lastName} onChange={e => setData({ ...data, lastName: e.target.value })} placeholder="Last Name" /></label><label className="email-field-label">Email Address<input className={data.email ? emailValid ? "valid" : "invalid" : ""} type="email" autoComplete="email" aria-invalid={data.email ? !emailValid : undefined} value={data.email} onChange={e => setData({ ...data, email: e.target.value })} placeholder="Email Address" />{data.email && <small className={`validation-status ${emailValid ? "valid" : "invalid"}`}>{emailValid ? "Valid email address" : "Enter a valid email address"}</small>}</label><label className="phone-field-label">Phone Number / WhatsApp<div className={`phone-input-shell${data.phone ? phoneValid ? " valid" : " invalid" : ""}`}><select aria-label="Country calling code" value={phoneCountry} onChange={e => { setPhoneCountry(e.target.value as CountryCode); setData({ ...data, phone: "" }); }}>{countries.map(country => <option value={country.code} key={country.code}>{country.name} +{country.callingCode}</option>)}</select><input type="tel" inputMode="tel" autoComplete="tel-national" aria-invalid={data.phone ? !phoneValid : undefined} value={data.phone} onChange={e => setData({ ...data, phone: new AsYouType(phoneCountry).input(e.target.value) })} placeholder="Phone Number / WhatsApp" /></div>{data.phone && <small className={`validation-status ${phoneValid ? "valid" : "invalid"}`}>{phoneValid ? "Valid phone number" : "Enter a valid phone number"}</small>}</label><label className="wide">Instagram Handle (@)<input autoComplete="off" value={data.instagram} onChange={e => setData({ ...data, instagram: e.target.value })} placeholder="Instagram Handle (@)" /></label></div></>}
-              {step === 4 && <><p className="eyebrow">YOUR INVESTMENT</p><h2>How willing are you to invest in yourself to improve this part of your life?</h2><p className="question-intro"><em>(This helps us match you with the right level of support. There&apos;s no wrong answer.)</em></p><div className="choices budget-choices">{budgets.map(value => <button type="button" className={data.budget === value ? "selected" : ""} onClick={() => setData({ ...data, budget: value })} key={value}><span>{value}</span><b>{data.budget === value ? "✓" : "↗"}</b></button>)}</div></>}
+              {step === 0 && <><h2>Happy to answer 7 quick questions so we can find the best solution for your dating goals?</h2><div className="choices consent-choices"><button type="button" onClick={() => setStep(1)}><span>Absolutely</span><b>↗</b></button><button type="button" onClick={() => setDeclined(true)}><span>Not really</span><b>×</b></button></div></>}
+              {step === 1 && <><h2>What&apos;s the #1 outcome you want in your dating life over the next 90 days?</h2><div className="choices">{outcomes.map(value => <button type="button" className={data.outcome === value ? "selected" : ""} onClick={() => choose("outcome", value, 2)} key={value}><span>{value}</span><b>{data.outcome === value ? "✓" : "↗"}</b></button>)}</div></>}
+              {step === 2 && <><h2>What&apos;s the main thing holding you back right now?</h2><div className="choices">{challenges.map(value => <button type="button" className={data.challenge === value ? "selected" : ""} onClick={() => choose("challenge", value, 3)} key={value}><span>{value}</span><b>{data.challenge === value ? "✓" : "↗"}</b></button>)}</div></>}
+              {step === 3 && <><h2>Where can I reach you?</h2><p className="question-intro"><em>(Note: This data is not shared with 3rd parties)</em></p><div className="contact-grid"><label>First Name<input autoComplete="given-name" value={data.firstName} onChange={e => setData({ ...data, firstName: e.target.value })} placeholder="First Name" /></label><label>Last Name<input autoComplete="family-name" value={data.lastName} onChange={e => setData({ ...data, lastName: e.target.value })} placeholder="Last Name" /></label><label className="email-field-label">Email Address<input className={data.email ? emailValid ? "valid" : "invalid" : ""} type="email" autoComplete="email" aria-invalid={data.email ? !emailValid : undefined} value={data.email} onChange={e => setData({ ...data, email: e.target.value })} placeholder="Email Address" />{data.email && <small className={`validation-status ${emailValid ? "valid" : "invalid"}`}>{emailValid ? "Valid email address" : "Enter a valid email address"}</small>}</label><label className="phone-field-label">Phone Number / WhatsApp<div className={`phone-input-shell${data.phone ? phoneValid ? " valid" : " invalid" : ""}`}><select aria-label="Country calling code" value={phoneCountry} onChange={e => { setPhoneCountry(e.target.value as CountryCode); setData({ ...data, phone: "" }); }}>{countries.map(country => <option value={country.code} key={country.code}>{country.name} +{country.callingCode}</option>)}</select><input type="tel" inputMode="tel" autoComplete="tel-national" aria-invalid={data.phone ? !phoneValid : undefined} value={data.phone} onChange={e => setData({ ...data, phone: new AsYouType(phoneCountry).input(e.target.value) })} placeholder="Phone Number / WhatsApp" /></div>{data.phone && <small className={`validation-status ${phoneValid ? "valid" : "invalid"}`}>{phoneValid ? "Valid phone number" : "Enter a valid phone number"}</small>}</label><label>City and country<input autoComplete="address-level2" value={data.city} onChange={e => setData({ ...data, city: e.target.value })} placeholder="City and country" /></label><label>Occupation<input autoComplete="organization-title" value={data.occupation} onChange={e => setData({ ...data, occupation: e.target.value })} placeholder="Occupation" /></label><label className="wide">Instagram Handle (@)<input autoComplete="off" value={data.instagram} onChange={e => setData({ ...data, instagram: e.target.value })} placeholder="Instagram Handle (@)" /></label></div></>}
+              {step === 4 && <><h2>What have you already tried to improve your dating life?</h2><p className="question-intro"><em>Select all that apply</em></p><div className="choices">{attempts.map(value => <button type="button" aria-pressed={data.tried.includes(value)} className={data.tried.includes(value) ? "selected" : ""} onClick={() => toggleTried(value)} key={value}><span>{value}</span><b>{data.tried.includes(value) ? "✓" : "+"}</b></button>)}</div></>}
+              {step === 5 && <><h2>How important is it for you to improve your dating life right now?</h2><div className="choices">{importanceLevels.map(value => <button type="button" className={data.importance === value ? "selected" : ""} onClick={() => choose("importance", value, 6)} key={value}><span>{value}</span><b>{data.importance === value ? "✓" : "↗"}</b></button>)}</div></>}
+              {step === 6 && <><h2>When would you be ready to start?</h2><div className="choices">{readinessLevels.map(value => <button type="button" className={data.readiness === value ? "selected" : ""} onClick={() => choose("readiness", value, 7)} key={value}><span>{value}</span><b>{data.readiness === value ? "✓" : "↗"}</b></button>)}</div></>}
+              {step === 7 && <><h2>Are you ready to invest in yourself?</h2><p className="question-intro">My 1 on 1 coaching is a personal program that takes you from where you are now to a life of confidence, choice and abundance in your dating life. <strong>Programs start at $3,000 USD.</strong><br/><br/>If we find that my coaching is the right fit for you, are you in a position to invest in making that happen?</p><div className="choices budget-choices">{investments.map(option => <button type="button" className={data.investment === option.value ? "selected" : ""} onClick={() => setData({ ...data, investment: option.value })} key={option.value}><span><strong>{option.title}</strong><small>{option.text}</small></span><b>{data.investment === option.value ? "✓" : "↗"}</b></button>)}</div></>}
             </motion.div>
           </AnimatePresence>
           {error && <p className="form-error" role="alert">{error}</p>}
-          <div className="form-actions">{step > 0 && <button type="button" className="back" onClick={() => setStep(step - 1)}>← Back</button>}{step > 0 && <button className="next" disabled={!valid || submitting}>{submitting ? "Sending…" : step === 4 ? cannotInvest ? "Continue" : "See available times" : "Continue"}<Arrow /></button>}</div>
-        </form> : cannotInvest ? <div className="complete no-finances"><div className="complete-mark">✓</div><h2>Thank you for coming by!</h2><p>I’m really glad you visited. Make full use of my free content, keep leveling up, and I’ll be here whenever the time is right for you.</p><div className="complete-actions"><a className="primary" href="https://www.instagram.com/donramith/" target="_blank" rel="noreferrer">Follow on Instagram <Arrow /></a><a className="secondary" href="https://youtube.com/@donramith?sub_confirmation=1" target="_blank" rel="noreferrer">Subscribe on YouTube <Arrow /></a><button type="button" onClick={resetAndClose}>Back to the website</button></div></div> : null}
+          <div className="form-actions">{step > 0 && <button type="button" className="back" onClick={() => setStep(step - 1)}>← Back</button>}{step > 0 && <button className="next" disabled={!valid || submitting}>{submitting ? "Sending…" : step === 7 ? disqualified ? "Continue" : "See available times" : "Continue"}<Arrow /></button>}</div>
+        </form> : null}
         {/* Mount once on page arrival; opening, steps and closing preserve the live calendar. */}
         <div className={`booking${showBooking ? "" : " booking-preloading"}`} aria-hidden={!showBooking} inert={!showBooking}>
           <div className="booking-copy">
             <div className="complete-mark">✓</div>
             <p className="eyebrow">ONE LAST STEP</p>
-            <h2>Book Your 1-on-1 Strategy Session</h2>
+            <h2>Book Your 1 : 1 Call</h2>
             <p>Choose a time below to finish booking your call.</p>
           </div>
           <a className="calendar-fallback" href={calendarUrl} target="_blank" rel="noreferrer">Open calendar in a new tab <Arrow /></a>

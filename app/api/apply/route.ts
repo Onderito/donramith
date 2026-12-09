@@ -1,7 +1,12 @@
 import { isValidPhoneNumber } from "libphonenumber-js";
 
-const fields = ["firstName", "lastName", "email", "phone", "instagram", "challenge", "importance", "budget"] as const;
-const requiredFields = fields.filter(field => field !== "instagram");
+const labels = {
+  status: "Status", firstName: "First name", lastName: "Last name", email: "Email", phone: "Phone / WhatsApp", instagram: "Instagram",
+  city: "City and country", occupation: "Occupation", outcome: "#1 outcome in 90 days", challenge: "Main thing holding him back",
+  tried: "Already tried", importance: "Importance", readiness: "Ready to start", investment: "Investment ($3,000+)",
+} as const;
+const fields = Object.keys(labels) as (keyof typeof labels)[];
+const requiredFields = ["firstName", "lastName", "email", "phone", "city", "occupation", "outcome", "challenge", "tried", "importance"] as const;
 const escape = (value: string) => value.replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c] || c));
 const isValidEmail = (value: string) => {
   const email = value.trim();
@@ -17,8 +22,9 @@ export async function POST(request: Request) {
     if (!isValidPhoneNumber(String(body.phone))) return Response.json({ error: "Please enter a valid international phone number." }, { status: 400 });
     const key = process.env.RESEND_API_KEY;
     if (!key) return Response.json({ error: "Email delivery is not configured yet. Add a Resend API key before testing submissions." }, { status: 503 });
-    const html = fields.map(field => `<p><strong>${field.replace(/([A-Z])/g, " $1").replace(/^./, c => c.toUpperCase())}</strong><br>${escape(String(body[field] || "Not provided"))}</p>`).join("");
-    const sent = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ from: process.env.COACHING_FROM_EMAIL || "Don Ramith <onboarding@resend.dev>", to: [process.env.COACHING_TO_EMAIL || "ulas.onder@outlook.fr"], reply_to: body.email, subject: `New coaching application: ${body.firstName} ${body.lastName}`, html }) });
+    const status = body.status === "QUALIFIED" ? "QUALIFIED" : "NOT YET";
+    const html = fields.map(field => `<p><strong>${labels[field]}</strong><br>${escape(String(field === "status" ? status : body[field] || "Not provided"))}</p>`).join("");
+    const sent = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ from: process.env.COACHING_FROM_EMAIL || "Don Ramith <onboarding@resend.dev>", to: [process.env.COACHING_TO_EMAIL || "ulas.onder@outlook.fr"], reply_to: body.email, subject: `[${status}] New application: ${body.firstName} ${body.lastName}`, html }) });
     if (!sent.ok) {
       const resendError = await sent.json().catch(() => null) as { message?: string; name?: string } | null;
       const detail = resendError?.message || "The application could not be delivered.";

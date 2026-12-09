@@ -118,3 +118,10 @@ button:disabled{cursor:not-allowed}
 @keyframes hero-fade{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.hero-line>span,.hero-fade{animation:none}}
 main{overflow-x:clip}.my-story-image{overflow:hidden}
+
+/* Booked page after the calendar */
+.booked>p{color:var(--muted);line-height:1.7;margin:0 auto 14px;max-width:560px}
+.booked>p.booked-lead{color:#f4f1ea}
+.booked>p.booked-help{font-size:13px;margin-top:22px}
+.booked>p.booked-help a{color:var(--accent)}
+.question-intro strong{color:#f4f1ea;font-style:normal}
