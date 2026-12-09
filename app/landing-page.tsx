@@ -34,7 +34,7 @@ const importanceLevels = [
   { title: "Very important.", text: "I don't want things to stay the same." },
   { title: "Somewhat important.", text: "I'm exploring my options." },
 ];
-const labelOf = (option: { title: string; text: string }) => `${option.title} ${option.text}`;
+const labelOf = (option: { title: string; text: string }) => option.title.endsWith(".") ? `${option.title} ${option.text}` : `${option.title}: ${option.text}`;
 const notReady = labelOf(importanceLevels[2]);
 const readinessLevels = ["Immediately. I'm ready to get started.", "Within the next 2 weeks.", "Within the next 30 days.", "More than 30 days from now."];
 const investments = [
@@ -256,7 +256,7 @@ function Application({ open, started, close }: { open: boolean; started: boolean
   useEffect(() => {
     if (!open) return;
     document.body.classList.add("locked");
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && close();
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { sendPartial.current(); close(); } };
     window.addEventListener("keydown", onKey);
     return () => { document.body.classList.remove("locked"); window.removeEventListener("keydown", onKey); };
   }, [open, close]);
@@ -271,6 +271,26 @@ function Application({ open, started, close }: { open: boolean; started: boolean
   }, []);
 
   const parsedPhone = parsePhoneNumberFromString(data.phone, phoneCountry);
+  const latest = useRef({ data, phone: "" });
+  latest.current = { data, phone: parsedPhone?.number || data.phone };
+  const contactGiven = useRef(false);
+  const emailSent = useRef(false);
+  const sendPartial = useRef(() => {});
+  sendPartial.current = () => {
+    if (!contactGiven.current || emailSent.current) return;
+    emailSent.current = true;
+    const { data: answers, phone } = latest.current;
+    const payload = JSON.stringify({ ...answers, tried: answers.tried.join(", "), phone, status: "NOT FINISHED" });
+    const queued = typeof navigator !== "undefined" && navigator.sendBeacon?.("/api/apply", new Blob([payload], { type: "application/json" }));
+    if (!queued) fetch("/api/apply", { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, keepalive: true }).catch(() => {});
+  };
+  useEffect(() => {
+    const onHide = () => { if (document.visibilityState === "hidden") sendPartial.current(); };
+    const onLeave = () => sendPartial.current();
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", onLeave);
+    return () => { document.removeEventListener("visibilitychange", onHide); window.removeEventListener("pagehide", onLeave); };
+  }, []);
   const phoneValid = Boolean(parsedPhone?.isValid());
   const emailValid = isValidEmail(data.email);
   const contactValid = data.firstName.trim().length > 1 && data.lastName.trim().length > 1 && emailValid && phoneValid && data.country !== "" && data.city.trim().length > 1 && data.occupation.trim().length > 1;
@@ -303,23 +323,24 @@ function Application({ open, started, close }: { open: boolean; started: boolean
 
   async function finish(answers: ApplicationData) {
     const stop = answers.importance === notReady || answers.investment === "No";
-    setSubmitting(true); setError("");
+    setSubmitting(true); setError(""); emailSent.current = true;
     try {
       const response = await fetch("/api/apply", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...answers, tried: answers.tried.join(", "), phone: parsedPhone?.number || answers.phone, status: stop ? "NOT YET" : "QUALIFIED" }) });
       const result = await response.json() as { error?: string };
       if (!response.ok) throw new Error(result.error || "Unable to send your application.");
       setNotYet(stop); setComplete(true);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to send your application."); }
+    } catch (cause) { emailSent.current = false; setError(cause instanceof Error ? cause.message : "Unable to send your application."); }
     finally { setSubmitting(false); }
   }
 
   function submit(event: FormEvent) {
     event.preventDefault();
+    if (step === 3) contactGiven.current = true;
     if (step < 7) return setStep(step + 1);
     finish(data);
   }
 
-  function resetAndClose() { close(); setTimeout(() => { setStep(0); setData(initialForm); setComplete(false); setDeclined(false); setNotYet(false); setBooked(false); setPhoneCountry("FR"); setError(""); }, 250); }
+  function resetAndClose() { sendPartial.current(); close(); setTimeout(() => { contactGiven.current = false; emailSent.current = false; setStep(0); setData(initialForm); setComplete(false); setDeclined(false); setNotYet(false); setBooked(false); setPhoneCountry("FR"); setError(""); }, 250); }
 
   return <AnimatePresence initial={false}>
     <motion.div className="modal" data-lenis-prevent data-open={open} aria-hidden={!open} inert={!open} initial={false} animate={{ opacity: open ? 1 : 0 }}>
@@ -333,7 +354,7 @@ function Application({ open, started, close }: { open: boolean; started: boolean
               {step === 0 && <><h2 className="long">Are you happy to answer 7 quick questions so we can find the best solution for your dating goals?</h2><div className="choices consent-choices"><button type="button" onClick={() => setStep(1)}><span>Absolutely</span><b>↗</b></button><button type="button" onClick={() => setDeclined(true)}><span>Not really</span><b>×</b></button></div></>}
               {step === 1 && <><h2 className="long">What is the #1 outcome you want to achieve in your dating life over the next 90 days?</h2><div className="choices titled-choices">{outcomes.map(option => { const value = labelOf(option); return <button type="button" className={data.outcome === value ? "selected" : ""} onClick={() => choose("outcome", value, 2)} key={value}><span><strong>{option.title}</strong><small>{option.text}</small></span><b>{data.outcome === value ? "✓" : "↗"}</b></button>; })}</div></>}
               {step === 2 && <><h2 className="long">What is the main bottleneck currently holding you back from having the dating life you want?</h2><div className="choices titled-choices">{challenges.map(option => { const value = labelOf(option); return <button type="button" className={data.challenge === value ? "selected" : ""} onClick={() => choose("challenge", value, 3)} key={value}><span><strong>{option.title}</strong><small>{option.text}</small></span><b>{data.challenge === value ? "✓" : "↗"}</b></button>; })}</div></>}
-              {step === 3 && <><h2>Where can I reach you?</h2><p className="question-intro"><em>(Note: This data is not shared with 3rd parties)</em></p><div className="contact-grid"><label>First Name<input autoComplete="given-name" value={data.firstName} onChange={e => setData({ ...data, firstName: e.target.value })} placeholder="First Name" /></label><label>Last Name<input autoComplete="family-name" value={data.lastName} onChange={e => setData({ ...data, lastName: e.target.value })} placeholder="Last Name" /></label><label className="email-field-label">Email Address<input className={data.email ? emailValid ? "valid" : "invalid" : ""} type="email" autoComplete="email" aria-invalid={data.email ? !emailValid : undefined} value={data.email} onChange={e => setData({ ...data, email: e.target.value })} placeholder="Email Address" />{data.email && <small className={`validation-status ${emailValid ? "valid" : "invalid"}`}>{emailValid ? "Valid email address" : "Enter a valid email address"}</small>}</label><label className="phone-field-label">Phone Number / WhatsApp<div className={`phone-input-shell${data.phone ? phoneValid ? " valid" : " invalid" : ""}`}><select aria-label="Country calling code" value={phoneCountry} onChange={e => { setPhoneCountry(e.target.value as CountryCode); setData({ ...data, phone: "" }); }}>{countries.map(country => <option value={country.code} key={country.code}>{country.name} +{country.callingCode}</option>)}</select><input type="tel" inputMode="tel" autoComplete="tel-national" aria-invalid={data.phone ? !phoneValid : undefined} value={data.phone} onChange={e => setData({ ...data, phone: new AsYouType(phoneCountry).input(e.target.value) })} placeholder="Phone Number / WhatsApp" /></div>{data.phone && <small className={`validation-status ${phoneValid ? "valid" : "invalid"}`}>{phoneValid ? "Valid phone number" : "Enter a valid phone number"}</small>}</label><label>Country<select className={data.country ? "" : "empty"} autoComplete="country-name" value={data.country} onChange={e => pickCountry(e.target.value)}><option value="">Choose your country</option>{countries.map(country => <option value={country.name} key={country.code}>{country.name}</option>)}</select></label><label>City<input list="city-options" autoComplete="off" disabled={!data.country} value={data.city} onChange={e => setData({ ...data, city: e.target.value })} placeholder={data.country ? "Start typing your city" : "Choose your country first"} /><datalist id="city-options">{citySuggestions.map(city => <option value={city} key={city} />)}</datalist></label><label>Occupation<input autoComplete="organization-title" value={data.occupation} onChange={e => setData({ ...data, occupation: e.target.value })} placeholder="Occupation" /></label><label className="wide">Instagram Handle (@)<input autoComplete="off" value={data.instagram} onChange={e => setData({ ...data, instagram: e.target.value })} placeholder="Instagram Handle (@)" /></label></div></>}
+              {step === 3 && <><h2>Where can I reach you?</h2><p className="question-intro"><em>(Note: This data is not shared with 3rd parties)</em></p><div className="contact-grid"><label>First Name<input autoComplete="given-name" value={data.firstName} onChange={e => setData({ ...data, firstName: e.target.value })} placeholder="First Name" /></label><label>Last Name<input autoComplete="family-name" value={data.lastName} onChange={e => setData({ ...data, lastName: e.target.value })} placeholder="Last Name" /></label><label className="email-field-label">Email Address<input className={data.email ? emailValid ? "valid" : "invalid" : ""} type="email" autoComplete="email" aria-invalid={data.email ? !emailValid : undefined} value={data.email} onChange={e => setData({ ...data, email: e.target.value })} placeholder="Email Address" />{data.email && <small className={`validation-status ${emailValid ? "valid" : "invalid"}`}>{emailValid ? "Valid email address" : "Enter a valid email address"}</small>}</label><label className="phone-field-label">Phone Number / WhatsApp<div className={`phone-input-shell${data.phone ? phoneValid ? " valid" : " invalid" : ""}`}><select aria-label="Country calling code" value={phoneCountry} onChange={e => { setPhoneCountry(e.target.value as CountryCode); setData({ ...data, phone: "" }); }}>{countries.map(country => <option value={country.code} key={country.code}>{country.name} +{country.callingCode}</option>)}</select><input type="tel" inputMode="tel" autoComplete="tel-national" aria-invalid={data.phone ? !phoneValid : undefined} value={data.phone} onChange={e => setData({ ...data, phone: new AsYouType(phoneCountry).input(e.target.value) })} placeholder="Phone Number / WhatsApp" /></div>{data.phone && <small className={`validation-status ${phoneValid ? "valid" : "invalid"}`}>{phoneValid ? "Valid phone number" : "Enter a valid phone number"}</small>}</label><p className="contact-section">Where do you currently live?</p><label>Country<select className={data.country ? "" : "empty"} autoComplete="country-name" value={data.country} onChange={e => pickCountry(e.target.value)}><option value="">Choose your country</option>{countries.map(country => <option value={country.name} key={country.code}>{country.name}</option>)}</select></label><label>City<input list="city-options" autoComplete="off" disabled={!data.country} value={data.city} onChange={e => setData({ ...data, city: e.target.value })} placeholder={data.country ? "Start typing your city" : "Choose your country first"} /><datalist id="city-options">{citySuggestions.map(city => <option value={city} key={city} />)}</datalist></label><label>Occupation<input autoComplete="organization-title" value={data.occupation} onChange={e => setData({ ...data, occupation: e.target.value })} placeholder="Occupation" /></label><label className="wide">Instagram Handle (@)<input autoComplete="off" value={data.instagram} onChange={e => setData({ ...data, instagram: e.target.value })} placeholder="Instagram Handle (@)" /></label></div></>}
               {step === 4 && <><h2 className="long">What have you already tried to improve your dating life?</h2><p className="question-intro"><em>(you can select multiple answers)</em></p><div className="choices">{attempts.map(value => <button type="button" aria-pressed={data.tried.includes(value)} className={data.tried.includes(value) ? "selected" : ""} onClick={() => toggleTried(value)} key={value}><span>{value}</span><b>{data.tried.includes(value) ? "✓" : "+"}</b></button>)}</div></>}
               {step === 5 && <><h2 className="long">How important is it for you to improve your dating life right now?</h2><div className="choices titled-choices">{importanceLevels.map(option => { const value = labelOf(option); return <button type="button" className={data.importance === value ? "selected" : ""} onClick={() => choose("importance", value, 6)} key={value}><span><strong>{option.title}</strong><small>{option.text}</small></span><b>{data.importance === value ? "✓" : "↗"}</b></button>; })}</div></>}
               {step === 6 && <><h2 className="long">When would you be ready to start working on your dating life?</h2><div className="choices">{readinessLevels.map(value => <button type="button" className={data.readiness === value ? "selected" : ""} onClick={() => choose("readiness", value, 7)} key={value}><span>{value}</span><b>{data.readiness === value ? "✓" : "↗"}</b></button>)}</div></>}

@@ -151,3 +151,4 @@ body.locked .scroll-progress{opacity:0}
 .contact-grid select{width:100%;background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--line);font:inherit;font-size:16px;padding:12px 2px;outline:0}
 .contact-grid select.empty{color:#7c7e86}.contact-grid select option{background:#181a20;color:var(--text)}
 .contact-grid input:disabled{opacity:.5}
+.contact-grid .contact-section{grid-column:1/-1;margin:18px 0 -4px;font-size:13px;color:var(--muted)}

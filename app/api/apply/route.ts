@@ -6,6 +6,7 @@ const labels = {
   tried: "Already tried", importance: "Importance", readiness: "Ready to start", investment: "Investment ($3,000+)",
 } as const;
 const fields = Object.keys(labels) as (keyof typeof labels)[];
+const contactFields = ["firstName", "lastName", "email", "phone", "country", "city", "occupation"] as const;
 const requiredFields = ["firstName", "lastName", "email", "phone", "country", "city", "occupation", "outcome", "challenge", "tried", "importance"] as const;
 const escape = (value: string) => value.replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c] || c));
 const isValidEmail = (value: string) => {
@@ -17,14 +18,16 @@ const isValidEmail = (value: string) => {
 export async function POST(request: Request) {
   try {
     const body = await request.json() as Record<string, unknown>;
-    if (requiredFields.some(field => typeof body[field] !== "string" || !(body[field] as string).trim())) return Response.json({ error: "Please complete every required answer." }, { status: 400 });
+    const partial = body.status === "NOT FINISHED";
+    const needed = partial ? contactFields : requiredFields;
+    if (needed.some(field => typeof body[field] !== "string" || !(body[field] as string).trim())) return Response.json({ error: "Please complete every required answer." }, { status: 400 });
     if (!isValidEmail(String(body.email))) return Response.json({ error: "Please enter a valid email address." }, { status: 400 });
     if (!isValidPhoneNumber(String(body.phone))) return Response.json({ error: "Please enter a valid international phone number." }, { status: 400 });
     const key = process.env.RESEND_API_KEY;
     if (!key) return Response.json({ error: "Email delivery is not configured yet. Add a Resend API key before testing submissions." }, { status: 503 });
-    const status = body.status === "QUALIFIED" ? "QUALIFIED" : "NOT YET";
+    const status = partial ? "NOT FINISHED" : body.status === "QUALIFIED" ? "QUALIFIED" : "NOT YET";
     const html = fields.map(field => `<p><strong>${labels[field]}</strong><br>${escape(String(field === "status" ? status : body[field] || "Not provided"))}</p>`).join("");
-    const sent = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ from: process.env.COACHING_FROM_EMAIL || "Don Ramith <onboarding@resend.dev>", to: [process.env.COACHING_TO_EMAIL || "ulas.onder@outlook.fr"], reply_to: body.email, subject: `[${status}] New application: ${body.firstName} ${body.lastName} (${String(body.email).trim().toLowerCase()})`, html }) });
+    const sent = await fetch(process.env.RESEND_API_URL || "https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ from: process.env.COACHING_FROM_EMAIL || "Don Ramith <onboarding@resend.dev>", to: [process.env.COACHING_TO_EMAIL || "ulas.onder@outlook.fr"], reply_to: body.email, subject: `[${status}] New application: ${body.firstName} ${body.lastName} (${String(body.email).trim().toLowerCase()})`, html }) });
     if (!sent.ok) {
       const resendError = await sent.json().catch(() => null) as { message?: string; name?: string } | null;
       const detail = resendError?.message || "The application could not be delivered.";
