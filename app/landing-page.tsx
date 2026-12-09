@@ -47,7 +47,8 @@ const calendarUrl = process.env.NEXT_PUBLIC_CALENDAR_URL || "https://calendly.co
 const calendarEmbedUrl = new URL(calendarUrl);
 const usesCalendly = ["calendly.com", "www.calendly.com"].includes(calendarEmbedUrl.hostname);
 if (usesCalendly) calendarEmbedUrl.searchParams.set("hide_event_type_details", "1");
-type CalendlyWindow = Window & { Calendly?: { initInlineWidget: (options: { url: string; parentElement: HTMLElement }) => void } };
+type CalendlyPrefill = { name: string; firstName: string; lastName: string; email: string };
+type CalendlyWindow = Window & { Calendly?: { initInlineWidget: (options: { url: string; parentElement: HTMLElement; prefill?: CalendlyPrefill }) => void } };
 
 const initialForm: ApplicationData = { firstName: "", lastName: "", email: "", phone: "", instagram: "", city: "", country: "", occupation: "", outcome: "", challenge: "", tried: [], importance: "", readiness: "", investment: "" };
 const testimonials = ["1.mp4", "6.mp4", "2.mp4", "diego.mp4", "3.mp4", "5.mp4"];
@@ -192,7 +193,7 @@ function Ladder() {
   </div>;
 }
 
-function BookingCalendar() {
+function BookingCalendar({ prefill }: { prefill?: CalendlyPrefill }) {
   const container = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -219,10 +220,20 @@ function BookingCalendar() {
     const parentElement = container.current;
     const calendly = (window as CalendlyWindow).Calendly;
     if (!parentElement || !calendly || parentElement.querySelector("iframe")) return;
-    calendly.initInlineWidget({ url: calendarEmbedUrl.toString(), parentElement });
+    const extra = prefill ? Object.entries({ name: prefill.name, first_name: prefill.firstName, last_name: prefill.lastName, email: prefill.email }).map(([key, value]) => `&${key}=${encodeURIComponent(value)}`).join("") : "";
+    calendly.initInlineWidget({ url: calendarEmbedUrl.toString() + extra, parentElement, prefill });
     const frame = parentElement.querySelector("iframe");
     if (frame) { frame.title = "Book your strategy session"; frame.loading = "eager"; }
   }
+
+  useEffect(() => {
+    const parentElement = container.current;
+    if (!prefill || !parentElement || !(window as CalendlyWindow).Calendly) return;
+    parentElement.innerHTML = "";
+    setReady(false);
+    initialize();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefill?.name, prefill?.email]);
 
   const loading = !ready && !failed && !loadingTimedOut;
   return <div className="calendar-shell" aria-busy={loading}>
@@ -297,6 +308,9 @@ function Application({ open, started, close }: { open: boolean; started: boolean
   const valid = [true, Boolean(data.outcome), Boolean(data.challenge), contactValid, data.tried.length > 0, Boolean(data.importance), Boolean(data.readiness), Boolean(data.investment)][step];
   const disqualified = data.importance === notReady || data.investment === "No";
   const showBooking = complete && !notYet && !declined && !booked;
+  const fullName = `${data.firstName.trim()} ${data.lastName.trim()}`.trim();
+  const prefill = complete && !notYet && fullName && data.email.trim() ? { name: fullName, firstName: data.firstName.trim(), lastName: data.lastName.trim(), email: data.email.trim() } : undefined;
+  const calendarLink = (() => { if (!prefill) return calendarUrl; return `${calendarUrl}${calendarUrl.includes("?") ? "&" : "?"}name=${encodeURIComponent(prefill.name)}&email=${encodeURIComponent(prefill.email)}`; })();
 
   function choose(field: "outcome" | "challenge" | "importance" | "readiness", value: string, nextStep: number) {
     setData(current => ({ ...current, [field]: value }));
@@ -347,7 +361,7 @@ function Application({ open, started, close }: { open: boolean; started: boolean
       <motion.div className="modal-card" role="dialog" aria-modal={open} aria-label="Book your call"
         initial={false} animate={{ y: open ? 0 : 18 }} transition={{ duration: reduce ? 0 : .26 }}>
         <header className="modal-top"><button className="wordmark wordmark-button" type="button" onClick={resetAndClose}>DON <i>RAMITH</i></button><button className="close" onClick={resetAndClose} aria-label="Close application">×</button></header>
-        {declined || (complete && notYet) ? <div className="complete no-finances"><div className="complete-mark">✓</div><h2>Thank you for coming by!</h2><p>I’m really glad you visited. Make full use of my free content, keep leveling up, and I’ll be here whenever the time is right for you.</p><div className="complete-actions"><a className="primary" href="https://www.instagram.com/donramith/" target="_blank" rel="noreferrer">Follow on Instagram <Arrow /></a><a className="secondary" href="https://youtube.com/@donramith?sub_confirmation=1" target="_blank" rel="noreferrer">Subscribe on YouTube <Arrow /></a><button type="button" onClick={resetAndClose}>Back to the website</button></div></div> : booked ? <div className="complete booked"><div className="complete-mark">✓</div><h2>You’re booked!</h2><p className="booked-lead"><strong>Congratulations on taking the first step towards creating the dating life you want.</strong></p><p>Most men keep putting it off. You’ve decided to take action. That’s something to be proud of.</p><p>I’m looking forward to speaking with you and mapping out how we’ll make your goals a reality.</p><p>Your calendar invitation is on its way. If you don’t see it within a few minutes, check your spam or promotions folder.</p><p className="booked-lead"><strong>See you on the call!</strong></p><p className="booked-help">Didn’t receive your invite? Message me on Instagram <a href="https://www.instagram.com/donramith/" target="_blank" rel="noreferrer"><strong>@donramith</strong></a>.</p><div className="complete-actions"><button type="button" onClick={resetAndClose}>Back to the website</button></div></div> : !complete ? <form className="form" onSubmit={submit}>
+        {declined || (complete && notYet) ? <div className="complete no-finances"><div className="complete-mark">✓</div><h2>Thank you for coming by!</h2><p>I’m really glad you visited. Make full use of my free content, keep leveling up, and I’ll be here whenever the time is right for you.</p><div className="complete-actions"><a className="primary" href="https://www.instagram.com/donramith/" target="_blank" rel="noreferrer">Follow on Instagram <Arrow /></a><a className="secondary" href="https://youtube.com/@donramith?sub_confirmation=1" target="_blank" rel="noreferrer">Subscribe on YouTube <Arrow /></a><button type="button" onClick={resetAndClose}>Back to the website</button></div></div> : booked ? <div className="complete booked"><div className="complete-mark">✓</div><h2>You’re booked!</h2><p className="booked-lead"><strong>Congratulations on taking the first step towards creating the dating life you want.</strong></p><div className="booked-email"><p className="booked-email-title">📩 Check your email now.</p><p>Your calendar invite is on its way. Can’t find it? Look in your <strong>spam</strong> or <strong>promotions</strong> folder.</p></div><p>Most men keep putting it off. You’ve decided to take action. That’s something to be proud of.</p><p>I’m looking forward to speaking with you and mapping out how we’ll make your goals a reality.</p><p className="booked-help">Didn’t receive your invite? Message me on Instagram <a href="https://www.instagram.com/donramith/" target="_blank" rel="noreferrer"><strong>@donramith</strong></a>.</p><div className="complete-actions"><button type="button" onClick={resetAndClose}>Back to the website</button></div></div> : !complete ? <form className="form" onSubmit={submit}>
           <div className="progress"><span>{step === 0 ? "START" : `${String(step).padStart(2, "0")} / 07`}</span><div><i style={{ width: `${(step / 7) * 100}%` }} /></div><span>~2 MIN</span></div>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div className="question" key={step} initial={reduce ? false : { opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: .22 }}>
@@ -372,8 +386,8 @@ function Application({ open, started, close }: { open: boolean; started: boolean
             <h2>Book Your 1 : 1 Call</h2>
             <p>Choose a time below to finish booking your call.</p>
           </div>
-          <a className="calendar-fallback" href={calendarUrl} target="_blank" rel="noreferrer">Open calendar in a new tab <Arrow /></a>
-          {started && <BookingCalendar />}
+          <a className="calendar-fallback" href={calendarLink} target="_blank" rel="noreferrer">Open calendar in a new tab <Arrow /></a>
+          {started && <BookingCalendar prefill={prefill} />}
         </div>
       </motion.div>
     </motion.div>

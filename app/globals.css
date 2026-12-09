@@ -152,3 +152,8 @@ body.locked .scroll-progress{opacity:0}
 .contact-grid select.empty{color:#7c7e86}.contact-grid select option{background:#181a20;color:var(--text)}
 .contact-grid input:disabled{opacity:.5}
 .contact-grid .contact-section{grid-column:1/-1;margin:18px 0 -4px;font-size:13px;color:var(--muted)}
+/* Booked page: highlighted email reminder */
+.booked>p.booked-lead strong{font-size:18px;line-height:1.45}
+.booked-email{border:1px solid rgba(103,184,121,.35);background:linear-gradient(180deg,rgba(103,184,121,.13),#181a20 80%);border-radius:10px;padding:14px 16px;margin:18px auto;max-width:560px;text-align:left}
+.booked-email p{margin:0;color:var(--text);font-size:14px;line-height:1.55}
+.booked-email p.booked-email-title{color:#8fd6a0;font-weight:800;font-size:15px;margin-bottom:5px}
