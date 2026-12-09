@@ -125,3 +125,14 @@ main{overflow-x:clip}.my-story-image{overflow:hidden}
 .booked>p.booked-help{font-size:13px;margin-top:22px}
 .booked>p.booked-help a{color:var(--accent)}
 .question-intro strong{color:#f4f1ea;font-style:normal}
+
+/* Application form: hide the page scroll bar, smaller headings for long questions */
+body.locked .scroll-progress{opacity:0}
+.question h2.long{font-size:clamp(28px,3.4vw,42px);line-height:1.08;letter-spacing:-.04em;margin:14px 0 26px}
+.question .investment-intro{margin:6px 0 4px}
+.budget-choices button span{gap:5px}
+.budget-choices button small{font-size:13px}
+@media(max-width:800px){.question h2.long{font-size:26px;margin:10px 0 20px}.choices button{font-size:14px;line-height:1.4}}
+.question{overflow-x:hidden;overflow-wrap:break-word}
+.question h2.longest{font-size:clamp(24px,2.8vw,34px)}
+@media(max-width:800px){.question{padding-right:10px}.question h2.longest{font-size:22px;line-height:1.15}}

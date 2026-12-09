@@ -10,35 +10,35 @@ import Script from "next/script";
 import { FormEvent, Fragment, useEffect, useRef, useState } from "react";
 
 const outcomes = [
-  "An abundant dating life with more options and more dates with women I'm attracted to",
-  "Confidence and charisma around women, with real attraction and chemistry",
-  "Finding an amazing woman and building the relationship I've always wanted",
+  "Build an abundant dating life with more options, opportunities and dates with women I'm attracted to.",
+  "Become confident and charismatic around women, express my interest naturally, and create genuine attraction, chemistry and deeper connections.",
+  "Find an amazing woman and build the meaningful relationship I've always wanted.",
 ];
 const challenges = [
-  "I struggle to approach women and make the first move",
-  "I fear rejection and often hesitate",
-  "I struggle to flirt and move beyond friendly conversations",
-  "I don't know what to say or run out of things to talk about",
-  "I lack confidence and overthink my interactions with women",
+  "I struggle to approach women and make the first move.",
+  "I fear rejection and often hesitate or struggle to handle it.",
+  "I struggle to flirt, create attraction and move beyond friendly conversations.",
+  "I often don't know what to say or run out of things to talk about.",
+  "I lack confidence and tend to overthink my interactions with women.",
 ];
 const attempts = [
-  "Dating apps",
-  "Videos or dating advice online",
-  "Books or courses",
-  "Approaching women in real life",
-  "Working with a dating coach",
-  "Nothing specific yet",
+  "Dating apps and online dating.",
+  "Watching videos or following dating advice online.",
+  "Reading books or taking courses.",
+  "Approaching women and practising in real life.",
+  "Working with a dating coach.",
+  "Nothing specific yet.",
 ];
 const importanceLevels = [
   "Extremely important. I'm ready to make a change.",
   "Very important. I don't want things to stay the same.",
   "Somewhat important. I'm exploring my options.",
 ];
-const readinessLevels = ["Immediately", "Within the next 2 weeks", "Within the next 30 days", "More than 30 days from now"];
+const readinessLevels = ["Immediately. I'm ready to get started.", "Within the next 2 weeks.", "Within the next 30 days.", "More than 30 days from now."];
 const investments = [
-  { value: "Yes", title: "Yes.", text: "I'm committed to becoming the man I want to be." },
-  { value: "Maybe (payment plan)", title: "Maybe.", text: "I'd need a payment plan, but I'm serious about investing in myself." },
-  { value: "No", title: "No.", text: "I'm not in a position to invest right now." },
+  { value: "Yes", title: "Yes", text: "I'm committed to becoming the man I want to be and creating the dating life I deserve." },
+  { value: "Maybe (payment plan or lighter start)", title: "Maybe", text: "I don't have $3,000 upfront, so I'd need a payment plan or a lighter starting option, but I am serious about investing in myself." },
+  { value: "No", title: "No", text: "I am not in a financial position to invest right now." },
 ];
 type ApplicationData = { firstName: string; lastName: string; email: string; phone: string; instagram: string; city: string; occupation: string; outcome: string; challenge: string; tried: string[]; importance: string; readiness: string; investment: string };
 const calendarUrl = process.env.NEXT_PUBLIC_CALENDAR_URL || "https://calendly.com/don-ramith7/30min";
@@ -317,14 +317,14 @@ function Application({ open, started, close }: { open: boolean; started: boolean
           <div className="progress"><span>{step === 0 ? "START" : `${String(step).padStart(2, "0")} / 07`}</span><div><i style={{ width: `${(step / 7) * 100}%` }} /></div><span>~2 MIN</span></div>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div className="question" key={step} initial={reduce ? false : { opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: .22 }}>
-              {step === 0 && <><h2>Happy to answer 7 quick questions so we can find the best solution for your dating goals?</h2><div className="choices consent-choices"><button type="button" onClick={() => setStep(1)}><span>Absolutely</span><b>↗</b></button><button type="button" onClick={() => setDeclined(true)}><span>Not really</span><b>×</b></button></div></>}
-              {step === 1 && <><h2>What&apos;s the #1 outcome you want in your dating life over the next 90 days?</h2><div className="choices">{outcomes.map(value => <button type="button" className={data.outcome === value ? "selected" : ""} onClick={() => choose("outcome", value, 2)} key={value}><span>{value}</span><b>{data.outcome === value ? "✓" : "↗"}</b></button>)}</div></>}
-              {step === 2 && <><h2>What&apos;s the main thing holding you back right now?</h2><div className="choices">{challenges.map(value => <button type="button" className={data.challenge === value ? "selected" : ""} onClick={() => choose("challenge", value, 3)} key={value}><span>{value}</span><b>{data.challenge === value ? "✓" : "↗"}</b></button>)}</div></>}
+              {step === 0 && <><h2 className="long">Are you happy to answer 7 quick questions so we can find the best solution for your dating goals?</h2><div className="choices consent-choices"><button type="button" onClick={() => setStep(1)}><span>Absolutely</span><b>↗</b></button><button type="button" onClick={() => setDeclined(true)}><span>Not really</span><b>×</b></button></div></>}
+              {step === 1 && <><h2 className="long">What is the #1 outcome you want to achieve in your dating life over the next 90 days?</h2><div className="choices">{outcomes.map(value => <button type="button" className={data.outcome === value ? "selected" : ""} onClick={() => choose("outcome", value, 2)} key={value}><span>{value}</span><b>{data.outcome === value ? "✓" : "↗"}</b></button>)}</div></>}
+              {step === 2 && <><h2 className="long">What is the main bottleneck currently holding you back from having the dating life you want?</h2><div className="choices">{challenges.map(value => <button type="button" className={data.challenge === value ? "selected" : ""} onClick={() => choose("challenge", value, 3)} key={value}><span>{value}</span><b>{data.challenge === value ? "✓" : "↗"}</b></button>)}</div></>}
               {step === 3 && <><h2>Where can I reach you?</h2><p className="question-intro"><em>(Note: This data is not shared with 3rd parties)</em></p><div className="contact-grid"><label>First Name<input autoComplete="given-name" value={data.firstName} onChange={e => setData({ ...data, firstName: e.target.value })} placeholder="First Name" /></label><label>Last Name<input autoComplete="family-name" value={data.lastName} onChange={e => setData({ ...data, lastName: e.target.value })} placeholder="Last Name" /></label><label className="email-field-label">Email Address<input className={data.email ? emailValid ? "valid" : "invalid" : ""} type="email" autoComplete="email" aria-invalid={data.email ? !emailValid : undefined} value={data.email} onChange={e => setData({ ...data, email: e.target.value })} placeholder="Email Address" />{data.email && <small className={`validation-status ${emailValid ? "valid" : "invalid"}`}>{emailValid ? "Valid email address" : "Enter a valid email address"}</small>}</label><label className="phone-field-label">Phone Number / WhatsApp<div className={`phone-input-shell${data.phone ? phoneValid ? " valid" : " invalid" : ""}`}><select aria-label="Country calling code" value={phoneCountry} onChange={e => { setPhoneCountry(e.target.value as CountryCode); setData({ ...data, phone: "" }); }}>{countries.map(country => <option value={country.code} key={country.code}>{country.name} +{country.callingCode}</option>)}</select><input type="tel" inputMode="tel" autoComplete="tel-national" aria-invalid={data.phone ? !phoneValid : undefined} value={data.phone} onChange={e => setData({ ...data, phone: new AsYouType(phoneCountry).input(e.target.value) })} placeholder="Phone Number / WhatsApp" /></div>{data.phone && <small className={`validation-status ${phoneValid ? "valid" : "invalid"}`}>{phoneValid ? "Valid phone number" : "Enter a valid phone number"}</small>}</label><label>City and country<input autoComplete="address-level2" value={data.city} onChange={e => setData({ ...data, city: e.target.value })} placeholder="City and country" /></label><label>Occupation<input autoComplete="organization-title" value={data.occupation} onChange={e => setData({ ...data, occupation: e.target.value })} placeholder="Occupation" /></label><label className="wide">Instagram Handle (@)<input autoComplete="off" value={data.instagram} onChange={e => setData({ ...data, instagram: e.target.value })} placeholder="Instagram Handle (@)" /></label></div></>}
-              {step === 4 && <><h2>What have you already tried to improve your dating life?</h2><p className="question-intro"><em>Select all that apply</em></p><div className="choices">{attempts.map(value => <button type="button" aria-pressed={data.tried.includes(value)} className={data.tried.includes(value) ? "selected" : ""} onClick={() => toggleTried(value)} key={value}><span>{value}</span><b>{data.tried.includes(value) ? "✓" : "+"}</b></button>)}</div></>}
-              {step === 5 && <><h2>How important is it for you to improve your dating life right now?</h2><div className="choices">{importanceLevels.map(value => <button type="button" className={data.importance === value ? "selected" : ""} onClick={() => choose("importance", value, 6)} key={value}><span>{value}</span><b>{data.importance === value ? "✓" : "↗"}</b></button>)}</div></>}
-              {step === 6 && <><h2>When would you be ready to start?</h2><div className="choices">{readinessLevels.map(value => <button type="button" className={data.readiness === value ? "selected" : ""} onClick={() => choose("readiness", value, 7)} key={value}><span>{value}</span><b>{data.readiness === value ? "✓" : "↗"}</b></button>)}</div></>}
-              {step === 7 && <><h2>Are you ready to invest in yourself?</h2><p className="question-intro">My 1 on 1 coaching is a personal program that takes you from where you are now to a life of confidence, choice and abundance in your dating life. <strong>Programs start at $3,000 USD.</strong><br/><br/>If we find that my coaching is the right fit for you, are you in a position to invest in making that happen?</p><div className="choices budget-choices">{investments.map(option => <button type="button" className={data.investment === option.value ? "selected" : ""} onClick={() => setData({ ...data, investment: option.value })} key={option.value}><span><strong>{option.title}</strong><small>{option.text}</small></span><b>{data.investment === option.value ? "✓" : "↗"}</b></button>)}</div></>}
+              {step === 4 && <><h2 className="long">What have you already tried to improve your dating life?</h2><p className="question-intro"><em>(you can select multiple answers)</em></p><div className="choices">{attempts.map(value => <button type="button" aria-pressed={data.tried.includes(value)} className={data.tried.includes(value) ? "selected" : ""} onClick={() => toggleTried(value)} key={value}><span>{value}</span><b>{data.tried.includes(value) ? "✓" : "+"}</b></button>)}</div></>}
+              {step === 5 && <><h2 className="long">How important is it for you to improve your dating life right now?</h2><div className="choices">{importanceLevels.map(value => <button type="button" className={data.importance === value ? "selected" : ""} onClick={() => choose("importance", value, 6)} key={value}><span>{value}</span><b>{data.importance === value ? "✓" : "↗"}</b></button>)}</div></>}
+              {step === 6 && <><h2 className="long">When would you be ready to start coaching?</h2><div className="choices">{readinessLevels.map(value => <button type="button" className={data.readiness === value ? "selected" : ""} onClick={() => choose("readiness", value, 7)} key={value}><span>{value}</span><b>{data.readiness === value ? "✓" : "↗"}</b></button>)}</div></>}
+              {step === 7 && <><p className="question-intro investment-intro">My 1 on 1 mentorship is a personalized, hands on coaching program designed to take you from where you are now to a life of confidence, choice and abundance in your dating life.<br/><br/><strong>My private coaching programs start at $3,000 USD.</strong></p><h2 className="long longest">If we determine that my coaching is the right solution to help you get from where you are now to the abundant dating life you want, would you be in a position to invest in making that happen?</h2><div className="choices budget-choices">{investments.map(option => <button type="button" className={data.investment === option.value ? "selected" : ""} onClick={() => setData({ ...data, investment: option.value })} key={option.value}><span><strong>{option.title}</strong><small>{option.text}</small></span><b>{data.investment === option.value ? "✓" : "↗"}</b></button>)}</div></>}
             </motion.div>
           </AnimatePresence>
           {error && <p className="form-error" role="alert">{error}</p>}
