@@ -179,3 +179,8 @@ footer>p.footer-legal{display:flex;gap:10px;justify-content:center;align-items:c
 .comparison-head{display:contents}
 .testimonial-track:focus-visible{outline-offset:-2px}
 .legal-body a{text-decoration:underline;text-underline-offset:2px}
+/* Instagram and YouTube under the last button */
+.final-cta-social{display:flex;justify-content:center;gap:28px;margin:26px 0 0}
+.final-cta-social a{display:inline-flex;align-items:center;gap:6px;color:#f5f3ef;font-size:15px;font-weight:600;text-decoration:none;padding:6px 2px;border-bottom:1px solid rgba(245,243,239,.35)}
+.final-cta-social a:hover{border-bottom-color:#67b879;color:#8fd6a0}
+.final-cta-social a svg{width:12px;height:12px}
