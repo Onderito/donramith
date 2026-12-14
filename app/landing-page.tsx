@@ -394,6 +394,38 @@ function Application({ open, started, close }: { open: boolean; started: boolean
   </AnimatePresence>;
 }
 
+const contactEmail = "don.ramith7@gmail.com";
+const legalUpdated = "14 December 2026";
+
+function LegalLinks() {
+  const privacy = useRef<HTMLDialogElement>(null);
+  const accessibility = useRef<HTMLDialogElement>(null);
+  const mail = <a href={`mailto:${contactEmail}`}>{contactEmail}</a>;
+  const close = <button type="button" className="legal-close" aria-label="Close" onClick={event => (event.currentTarget.closest("dialog") as HTMLDialogElement).close()}>×</button>;
+  const backdrop = (event: React.MouseEvent<HTMLDialogElement>) => { if (event.target === event.currentTarget) event.currentTarget.close(); };
+  return <>
+    <p className="footer-legal"><button type="button" onClick={() => privacy.current?.showModal()}>Privacy</button><span aria-hidden="true">·</span><button type="button" onClick={() => accessibility.current?.showModal()}>Accessibility</button></p>
+    <dialog ref={privacy} className="legal-dialog" aria-labelledby="privacy-title" onClick={backdrop}><div className="legal-body" data-lenis-prevent>{close}
+      <h2 id="privacy-title">Privacy Policy</h2>
+      <h3>Who I am</h3><p>This website is run by Don Ramith, confidence and dating coach. If you have any questions about your data, contact me at {mail}.</p>
+      <h3>What I collect</h3><p>When you fill in the application form, I collect your name, email address, phone number, country, city, occupation, Instagram handle (if you give it) and your answers to the questions. If you start the form but don’t finish it, I may still receive the contact details and answers you gave up to that point.</p><p>When you book a call, Calendly collects your name, email and chosen time.</p>
+      <h3>Why I collect it</h3><p>To review your application, contact you about a call, and prepare for our conversation. I only use your data for this. I never sell it and never share it for marketing.</p>
+      <h3>Who helps me process it</h3><ul><li><strong>Vercel</strong> hosts this website and counts visits anonymously, without cookies.</li><li><strong>Resend</strong> delivers your application to my inbox.</li><li><strong>Google (Gmail)</strong> is where I receive and store it.</li><li><strong>Calendly</strong> handles call bookings under its own privacy policy.</li></ul><p>Some of these services store data outside your country, including in the United States. They use standard legal safeguards for this.</p>
+      <h3>How long I keep it</h3><p>I keep your application as long as needed to talk with you and follow up. If we don’t work together, I delete it on request at any time.</p>
+      <h3>Your rights</h3><p>You can ask me to see, correct or delete your data at any time. Email {mail} and I will reply within 30 days. If you live in the EU, UK or Switzerland, you can also complain to your local data protection authority.</p>
+      <h3>Cookies</h3><p>This website does not use advertising or tracking cookies. The booking calendar (Calendly) may set its own cookies when it loads.</p>
+      <p className="legal-date">Last updated: {legalUpdated}</p>
+    </div></dialog>
+    <dialog ref={accessibility} className="legal-dialog" aria-labelledby="accessibility-title" onClick={backdrop}><div className="legal-body" data-lenis-prevent>{close}
+      <h2 id="accessibility-title">Accessibility</h2>
+      <p>I want this website to be easy to use for everyone, including people with disabilities. I aim to meet the WCAG 2.2 AA standard and keep improving the site.</p>
+      <p>Some testimonial videos don’t have captions yet. The booking calendar is provided by Calendly.</p>
+      <p>If anything on this site is hard for you to use, message me on Instagram <a href="https://www.instagram.com/donramith/" target="_blank" rel="noreferrer">@donramith</a> or email {mail}, and I’ll help you apply or book your call another way.</p>
+      <p className="legal-date">Last updated: {legalUpdated}</p>
+    </div></dialog>
+  </>;
+}
+
 export function LandingPage() {
   const [apply, setApply] = useState(false);
   const [applyStarted, setApplyStarted] = useState(false);
@@ -523,7 +555,7 @@ export function LandingPage() {
     <section className="faq" id="faq"><motion.div className="faq-head" {...reveal}><p className="section-index">FAQ</p><h2>Frequently asked<br/><em>questions.</em></h2></motion.div><div className="faq-list">{faqs.map(([question,answer],i)=><motion.div className={`faq-item${openFaq === i ? " open" : ""}`} key={question} {...reveal} transition={{ duration:.4, delay:i*.05 }}><button className="faq-question" type="button" aria-expanded={openFaq === i} aria-controls={`faq-answer-${i}`} onClick={() => setOpenFaq(openFaq === i ? null : i)}><span>{question}</span><b aria-hidden="true">+</b></button><div className="faq-answer-shell"><button id={`faq-answer-${i}`} className="faq-answer" type="button" tabIndex={openFaq === i ? 0 : -1} onClick={() => setOpenFaq(null)}><span>{answer.split("\n\n").map((paragraph, index) => <Fragment key={paragraph}>{index > 0 && <><br/><br/></>}{paragraph}</Fragment>)}</span></button></div></motion.div>)}</div></section>
 
     <section className="final-cta"><motion.div {...reveal}><h2>A few months<br/><em>from now...</em></h2><p className="final-cta-copy">You’ll either wish you had started today, or be grateful you did.</p><p className="final-cta-note">Limited spots available each month.</p><button className="primary" onClick={openApply}>Book Your 1 : 1 Call <Arrow /></button></motion.div></section>
-    <footer><a className="wordmark" href="#top">DON <i>RAMITH</i></a><p>SKILL BEATS LOOKS · CHOOSE FROM ABUNDANCE</p><div role="navigation" aria-label="Social links"><a href="https://www.instagram.com/donramith/" target="_blank" rel="noreferrer">Instagram</a><a href="https://youtube.com/@donramith?sub_confirmation=1" target="_blank" rel="noreferrer">YouTube</a><span>© 2026</span></div></footer>
+    <footer><a className="wordmark" href="#top">DON <i>RAMITH</i></a><p>SKILL BEATS LOOKS · CHOOSE FROM ABUNDANCE</p><div role="navigation" aria-label="Social links"><a href="https://www.instagram.com/donramith/" target="_blank" rel="noreferrer">Instagram</a><a href="https://youtube.com/@donramith?sub_confirmation=1" target="_blank" rel="noreferrer">YouTube</a><span>© 2026</span></div><LegalLinks /></footer>
     <Application open={apply} started={applyStarted} close={() => setApply(false)} />
   </main>;
 }
