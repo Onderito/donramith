@@ -1,4 +1,7 @@
 import { resolve4, resolveMx } from "node:dns/promises";
+import { after } from "next/server";
+
+const freebie = "From Hi to Her Number";
 
 // Unlocks the free guide: checks the email, saves it, then sets the cookie that app/guide/page.tsx looks for.
 const unlocked = { name: "guide", days: 365 };
@@ -28,12 +31,18 @@ export async function POST(request: Request) {
     const send = (url: string, data: object) => fetch(url, { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(data) })
       .then(async answer => { if (!answer.ok) console.error("Guide: Resend refused", url, answer.status, await answer.text()); return answer.ok; }, error => { console.error("Guide: Resend not reached", url, error); return false; });
     const source = body.source === "dm" ? "Instagram DM" : "Website";
-    // Two copies: the contact list in Resend, and a short email to the owner. One of them has to work.
+    // Google Sheet "Email List" (Apps Script in Claude Brain/System/email-list). It is slow, so he doesn't wait for it.
+    const sheetUrl = process.env.EMAIL_LIST_URL;
+    const inSheet = sheetUrl ? fetch(sheetUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, source, freebie }), signal: AbortSignal.timeout(25000) })
+      .then(async answer => { const ok = answer.ok && (await answer.json() as { ok?: boolean }).ok === true; if (!ok) console.error("Guide: the email sheet refused a new email"); return ok; })
+      .catch(() => { console.error("Guide: the email sheet was not reached"); return false; }) : Promise.resolve(false);
+    after(() => inSheet);
+    // Two more copies: the contact list in Resend (for sending), and a short email to the owner. One of the three has to work.
     const [listed, mailed] = await Promise.all([
       send(emails.replace(/\/emails$/, "/contacts"), { email, unsubscribed: false }),
       to ? send(emails, { from: process.env.COACHING_FROM_EMAIL || "Don Ramith <onboarding@resend.dev>", to: [to], reply_to: email, subject: `[FREE GUIDE] New reader: ${email}`, text: `Email: ${email}\nCame from: ${source}\nHe agreed to get more freebies by email.` }) : false,
     ]);
-    if (!listed && !mailed) return Response.json({ error: "Something went wrong. Please try again." }, { status: 502 });
+    if (!listed && !mailed && !await inSheet) return Response.json({ error: "Something went wrong. Please try again." }, { status: 502 });
 
     const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
     return Response.json({ ok: true }, { headers: { "Set-Cookie": `${unlocked.name}=1; Path=/guide; Max-Age=${unlocked.days * 86400}; HttpOnly; SameSite=Lax${secure}` } });
