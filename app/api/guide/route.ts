@@ -36,13 +36,12 @@ export async function POST(request: Request) {
     const inSheet = sheetUrl ? fetch(sheetUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, source, freebie }), signal: AbortSignal.timeout(25000) })
       .then(async answer => { const ok = answer.ok && (await answer.json() as { ok?: boolean }).ok === true; if (!ok) console.error("Guide: the email sheet refused a new email"); return ok; })
       .catch(() => { console.error("Guide: the email sheet was not reached"); return false; }) : Promise.resolve(false);
-    after(() => inSheet);
-    // Two more copies: the contact list in Resend (for sending), and a short email to the owner. One of the three has to work.
-    const [listed, mailed] = await Promise.all([
-      send(emails.replace(/\/emails$/, "/contacts"), { email, unsubscribed: false }),
-      to ? send(emails, { from: process.env.COACHING_FROM_EMAIL || "Don Ramith <onboarding@resend.dev>", to: [to], reply_to: email, subject: `[FREE GUIDE] New reader: ${email}`, text: `Email: ${email}\nCame from: ${source}\nHe agreed to get more freebies by email.` }) : false,
-    ]);
-    if (!listed && !mailed && !await inSheet) return Response.json({ error: "Something went wrong. Please try again." }, { status: 502 });
+    // The owner only gets an email when the sheet didn't save the address, so nobody gets lost.
+    const saved = inSheet.then(ok => ok || (to ? send(emails, { from: process.env.COACHING_FROM_EMAIL || "Don Ramith <onboarding@resend.dev>", to: [to], subject: `[FREE GUIDE] Add this email to your list: ${email}`, text: `The email list sheet didn’t save this one, so please add it by hand.\n\nEmail: ${email}\nCame from: ${source}` }) : false));
+    after(() => saved);
+    // The contact list in Resend is for sending. He only waits for the sheet if this fails.
+    const listed = await send(emails.replace(/\/emails$/, "/contacts"), { email, unsubscribed: false });
+    if (!listed && !await saved) return Response.json({ error: "Something went wrong. Please try again." }, { status: 502 });
 
     const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
     return Response.json({ ok: true }, { headers: { "Set-Cookie": `${unlocked.name}=1; Path=/guide; Max-Age=${unlocked.days * 86400}; HttpOnly; SameSite=Lax${secure}` } });
