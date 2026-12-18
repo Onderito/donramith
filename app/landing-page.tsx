@@ -406,7 +406,7 @@ function Application({ open, started, close }: { open: boolean; started: boolean
 }
 
 const contactEmail = "don.ramith7@gmail.com";
-const legalUpdated = "14 December 2026";
+const legalUpdated = "18 December 2026";
 
 function LegalLinks() {
   const privacy = useRef<HTMLDialogElement>(null);
@@ -419,12 +419,12 @@ function LegalLinks() {
     <dialog ref={privacy} className="legal-dialog" aria-labelledby="privacy-title" onClick={backdrop}><div className="legal-body" data-lenis-prevent>{close}
       <h2 id="privacy-title">Privacy Policy</h2>
       <h3>Who I am</h3><p>This website is run by Don Ramith, confidence and dating coach. If you have any questions about your data, contact me at {mail}.</p>
-      <h3>What I collect</h3><p>When you fill in the application form, I collect your name, email address, phone number, country, city, occupation, Instagram handle (if you give it) and your answers to the questions. If you start the form but don’t finish it, I may still receive the contact details and answers you gave up to that point.</p><p>When you book a call, Calendly collects your name, email and chosen time.</p>
-      <h3>Why I collect it</h3><p>To review your application, contact you about a call, and prepare for our conversation. I only use your data for this. I never sell it and never share it for marketing.</p>
-      <h3>Who helps me process it</h3><ul><li><strong>Vercel</strong> hosts this website and counts visits anonymously, without cookies.</li><li><strong>Resend</strong> delivers your application to my inbox.</li><li><strong>Google (Gmail)</strong> is where I receive and store it.</li><li><strong>Calendly</strong> handles call bookings under its own privacy policy.</li></ul><p>Some of these services store data outside your country, including in the United States. They use standard legal safeguards for this.</p>
+      <h3>What I collect</h3><p>When you fill in the application form, I collect your name, email address, phone number, country, city, occupation, Instagram handle (if you give it) and your answers to the questions. If you start the form but don’t finish it, I may still receive the contact details and answers you gave up to that point.</p><p>When you unlock the free guide, I collect your email address.</p><p>When you book a call, Calendly collects your name, email and chosen time.</p>
+      <h3>Why I collect it</h3><p>To review your application, contact you about a call, and prepare for our conversation. If you unlock the free guide, I use your email to send you more free content. You can unsubscribe anytime. I only use your data for this. I never sell it and never share it for marketing.</p>
+      <h3>Who helps me process it</h3><ul><li><strong>Vercel</strong> hosts this website and counts visits anonymously, without cookies.</li><li><strong>Resend</strong> delivers your application to my inbox and keeps the email list for the free guide.</li><li><strong>Google (Gmail)</strong> is where I receive and store it.</li><li><strong>Calendly</strong> handles call bookings under its own privacy policy.</li></ul><p>Some of these services store data outside your country, including in the United States. They use standard legal safeguards for this.</p>
       <h3>How long I keep it</h3><p>I keep your application as long as needed to talk with you and follow up. If we don’t work together, I delete it on request at any time.</p>
       <h3>Your rights</h3><p>You can ask me to see, correct or delete your data at any time. Email {mail} and I will reply within 30 days. If you live in the EU, UK or Switzerland, you can also complain to your local data protection authority.</p>
-      <h3>Cookies</h3><p>This website does not use advertising or tracking cookies. The booking calendar (Calendly) may set its own cookies when it loads.</p>
+      <h3>Cookies</h3><p>This website does not use advertising or tracking cookies. If you unlock the free guide, one small cookie remembers that, so it stays open for you. The booking calendar (Calendly) may set its own cookies when it loads.</p>
       <p className="legal-date">Last updated: {legalUpdated}</p>
     </div></dialog>
     <dialog ref={accessibility} className="legal-dialog" aria-labelledby="accessibility-title" onClick={backdrop}><div className="legal-body" data-lenis-prevent>{close}

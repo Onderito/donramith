@@ -58,3 +58,10 @@
 .guide a.brand{display:inline-block}
 @media(min-width:700px){.guide{padding-top:40px}.guide section{padding:56px 0}}
 .guide .name{color:var(--accent);font-size:16px;font-weight:600;margin:0 0 14px}
+.guide .lock{border:1px solid var(--accent);border-radius:12px;padding:26px 22px 12px;background:rgba(103,184,121,.06)}
+.guide .lock h2{font-size:28px}
+.guide .lock label{display:block;color:var(--text);font-size:16px;font-weight:600;margin-bottom:8px}
+.guide .lock input{display:block;width:100%;height:56px;padding:0 16px;border:1px solid rgba(255,255,255,.4);border-radius:6px;background:var(--ink);color:var(--text);font:400 18px "DM Sans",Arial,sans-serif}
+.guide .lock input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.guide .lock input[aria-invalid=true]{border-color:#ff9c8f}
+.guide .lock .error{color:#ff9c8f;font-size:16px;line-height:1.4;margin:8px 0 0}.guide .lock .error:empty{margin:0}
+.guide .lock .btn{width:100%;border:0;margin:16px 0 14px}.guide .lock .btn:disabled{opacity:.6;cursor:default}
