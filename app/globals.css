@@ -185,6 +185,13 @@ footer>p.footer-legal{display:flex;gap:10px;justify-content:center;align-items:c
 .final-cta-social a:hover{border-bottom-color:#67b879;color:#8fd6a0}
 .final-cta-social a svg{width:12px;height:12px}
 
-/* Free guide link in the menu: the only text link that stays visible on phones */
-@media(max-width:800px){.nav-links>a.guide-link{display:block;padding:12px 0;margin-right:16px;white-space:nowrap}.nav-links button{white-space:nowrap}}
-@media(max-width:359px){.nav-links>a.guide-link{font-size:12px;margin-right:10px}.nav-links button{padding:11px 10px;font-size:12px}.nav-links .arrow{display:none}}
+/* Free guide in the menu: opens a small box. Stays visible on phones */
+.guide-menu{position:relative}
+.nav-links .guide-toggle{background:none;color:var(--accent);padding:12px 0;font-weight:500;white-space:nowrap}.nav-links .guide-toggle:hover{color:#7bc78b}
+.guide-pop{position:absolute;top:calc(100% + 12px);left:50%;width:300px;margin-left:-150px;padding:22px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.guide-pop[hidden]{display:none}
+.guide-pop strong{display:block;font:700 21px/1.2 "Manrope",Arial,sans-serif;letter-spacing:-.03em;color:var(--text)}
+.guide-pop p{margin:10px 0 18px;font-size:15px;line-height:1.5;color:#c9cacf}
+.guide-pop a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:6px;background:var(--accent);color:#100b09;font-size:15px;font-weight:600}.guide-pop a:hover{background:#7bc78b}
+@media(max-width:800px){.guide-menu{position:static;margin-right:16px}.nav-links>button{white-space:nowrap}.guide-pop{top:78px;left:20px;right:20px;width:auto;margin:0}}
+@media(max-width:359px){.guide-menu{margin-right:10px}.nav-links .guide-toggle{font-size:12px;padding:12px 0}.nav-links>button{padding:11px 10px;font-size:12px}.nav-links .arrow{display:none}}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Slider } from "./slider";
 import s from "./guide.module.css";
 
-const title = "You See Her. Now What? | Don Ramith";
+const title = "From Hi to Her Number | Don Ramith";
 const description = "How to go over, what to say, and what to say after that. A free guide by Ramith.";
 
 export const metadata: Metadata = {
@@ -17,6 +17,7 @@ export default function Guide() {
   return <main className={s.guide}>
 <header>
 <a className={s.brand} href="/">DON <i>RAMITH</i></a>
+<p className={s.name}>Free guide: From Hi to Her Number</p>
 <h1>You see her. <em>Now what?</em></h1>
 <p className={s.sub}>How to go over, what to say, and what to say after that.</p>
 <p className={s.meta}>By Ramith. A 9 minute read.</p>

@@ -8,6 +8,7 @@ import "lenis/dist/lenis.css";
 import Image from "next/image";
 import Script from "next/script";
 import { FormEvent, Fragment, useEffect, useRef, useState } from "react";
+import { GuideMenu } from "./guide-menu";
 
 const outcomes = [
   { title: "More options and dates", text: "Build an abundant dating life with more options, opportunities and dates with women I'm attracted to." },
@@ -459,7 +460,7 @@ export function LandingPage() {
   return <main>
     <SmoothScroll />
     <ScrollProgress />
-    <nav><a className="wordmark" href="#top">DON <i>RAMITH</i></a><div className="nav-links"><a href="#method">The method</a><a href="#testimonials">Testimonials</a><a href="#faq">FAQ</a><a className="guide-link" href="/guide">Free guide</a><button onClick={openApply}>Book Your Call <Arrow /></button></div></nav>
+    <nav><a className="wordmark" href="#top">DON <i>RAMITH</i></a><div className="nav-links"><GuideMenu /><a href="#method">The method</a><a href="#testimonials">Testimonials</a><a href="#faq">FAQ</a><button onClick={openApply}>Book Your Call <Arrow /></button></div></nav>
     <section className="hero" id="top">
       <div className="hero-copy">
         <h1><span className="hero-line"><span>Confident at work.</span></span><span className="hero-line"><span>Frozen around</span></span><span className="hero-line"><span><em>women?</em></span></span></h1>
