@@ -440,6 +440,12 @@ export function LandingPage() {
   const [apply, setApply] = useState(false);
   const [applyStarted, setApplyStarted] = useState(false);
   const openApply = () => { setApplyStarted(true); setApply(true); };
+  // donramith.com/?book opens the application form straight away (links from the DMs and the free guide).
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("book")) return;
+    const timer = window.setTimeout(() => { setApplyStarted(true); setApply(true); }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const testimonialTrack = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
@@ -453,7 +459,7 @@ export function LandingPage() {
   return <main>
     <SmoothScroll />
     <ScrollProgress />
-    <nav><a className="wordmark" href="#top">DON <i>RAMITH</i></a><div className="nav-links"><a href="#method">The method</a><a href="#testimonials">Testimonials</a><a href="#faq">FAQ</a><button onClick={openApply}>Book Your Call <Arrow /></button></div></nav>
+    <nav><a className="wordmark" href="#top">DON <i>RAMITH</i></a><div className="nav-links"><a href="#method">The method</a><a href="#testimonials">Testimonials</a><a href="#faq">FAQ</a><a className="guide-link" href="/guide">Free guide</a><button onClick={openApply}>Book Your Call <Arrow /></button></div></nav>
     <section className="hero" id="top">
       <div className="hero-copy">
         <h1><span className="hero-line"><span>Confident at work.</span></span><span className="hero-line"><span>Frozen around</span></span><span className="hero-line"><span><em>women?</em></span></span></h1>

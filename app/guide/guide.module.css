@@ -1,0 +1,59 @@
+.guide{--soft:#c9cacf;--panel:#14161a;color:var(--soft);font-size:18px;line-height:1.58;-webkit-text-size-adjust:100%;max-width:640px;margin:0 auto;padding:0 20px calc(40px + env(safe-area-inset-bottom))}
+.guide h1,.guide h2,.guide h3{font-family:"Manrope",Arial,sans-serif;color:var(--text);margin:0;text-wrap:balance}
+.guide h1{font-size:clamp(46px,12vw,76px);line-height:.98;letter-spacing:-.06em;font-weight:700}
+.guide h1 em{font-style:normal;color:var(--accent)}
+.guide h2{font-size:clamp(30px,7.5vw,40px);line-height:1.08;letter-spacing:-.045em;font-weight:700;margin-bottom:16px}
+.guide h3{font-size:20px;letter-spacing:-.02em;margin:30px 0 8px}
+.guide p{margin:0 0 18px;text-wrap:pretty}
+.guide strong{color:var(--text);font-weight:600}
+.guide header{padding:28px 0 40px}
+.guide .brand{font:800 17px "Manrope",Arial,sans-serif;color:var(--text);letter-spacing:-.04em;margin-bottom:56px}
+.guide .brand i{font-style:normal;font-weight:600;color:var(--accent)}
+.guide .sub{font-size:21px;line-height:1.5;color:var(--soft);margin:26px 0 22px}
+.guide .meta{font-size:15px;color:var(--muted);margin:0}
+.guide section{padding:40px 0;border-top:1px solid var(--line)}
+.guide ul{margin:0 0 18px;padding-left:22px}
+.guide li{margin-bottom:8px}
+.guide li::marker{color:var(--accent)}
+.guide .thoughts{border-left:2px solid var(--line);padding-left:18px;color:var(--muted);margin:0 0 18px}
+.guide .thoughts p{margin:0 0 4px}
+.guide .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px 4px;margin:0 0 14px}
+.guide .card p{margin-bottom:14px}
+.guide .say{color:var(--text);font-size:19px;line-height:1.5}
+.guide .tag{display:block;color:var(--accent);font-size:15px;font-weight:600;margin-bottom:2px}
+.guide .dull{color:var(--muted)}
+.guide .scene{margin-bottom:26px}
+.guide .line{color:var(--text);font-weight:600;font-size:21px;line-height:1.4;margin:22px 0 4px}
+.guide .note{color:var(--accent);font-size:16px;line-height:1.45;margin:0 0 22px}
+.guide .src{display:table;color:var(--muted);font-size:14px;line-height:1.4;text-decoration:underline;text-decoration-color:rgba(255,255,255,.18);text-decoration-thickness:1px;text-underline-offset:3px;padding:8px 0;margin:-18px 0 12px}
+.guide .src:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.guide .count{display:flex;align-items:baseline;gap:22px;font:700 44px/1.2 "Manrope",Arial,sans-serif;color:var(--muted);margin:22px 0 20px}
+.guide .count b{color:var(--accent)}
+.guide .steps{list-style:none;counter-reset:s;margin:0 0 22px;padding:0;border-top:1px solid var(--line)}
+.guide .steps li{counter-increment:s;display:grid;grid-template-columns:26px 84px 1fr;align-items:baseline;margin:0;padding:13px 0;border-bottom:1px solid var(--line);line-height:1.4}
+.guide .steps li::before{content:counter(s);color:var(--accent);font:700 15px "Manrope",Arial,sans-serif}
+.guide .steps b{color:var(--text);font:700 19px/1.3 "Manrope",Arial,sans-serif;letter-spacing:-.02em}
+.guide .steps span{font-size:17px}
+.guide .slides{display:flex;gap:12px;list-style:none;margin:16px -20px 0;padding:0 20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.guide .slides::-webkit-scrollbar{display:none}
+.guide .slides:focus-visible{outline:2px solid var(--text);outline-offset:4px}
+.guide .slides li{flex:0 0 min(78%,290px);margin:0;scroll-snap-align:start;display:flex;align-items:center;background:#0b1014;border:1px solid var(--line);border-radius:14px;overflow:hidden;padding:10px 6px}
+.guide .slides img{display:block;width:100%;height:auto;-webkit-mask:linear-gradient(transparent,#000 5%,#000 95%,transparent);mask:linear-gradient(transparent,#000 5%,#000 95%,transparent)}
+.guide .nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 0}
+.guide .nav button{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:none;color:var(--text);font:18px/1 Arial,sans-serif;cursor:pointer;padding:0}
+.guide .nav button:disabled{opacity:.3;cursor:default}
+.guide .nav button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.guide .dots{display:flex;gap:7px}
+.guide .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.2)}
+.guide .dots i.on{background:var(--accent)}
+.guide .more{color:var(--muted);text-align:center;margin:8px 0 0}
+.guide .sheet{border:1px solid var(--accent);border-radius:12px;padding:26px 22px 14px;background:rgba(103,184,121,.06)}
+.guide .sheet h2{font-size:28px}
+.guide .sheet ol{margin:0;padding-left:24px}
+.guide .sheet li{margin-bottom:12px;color:var(--text)}
+.guide .btn{display:flex;align-items:center;justify-content:center;min-height:60px;padding:0 24px;border-radius:6px;background:var(--accent);color:#100b09;font-weight:600;font-size:18px;text-decoration:none;margin:28px 0 16px}
+.guide .btn:hover{background:#7bc78b}
+.guide .btn:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.guide .small{font-size:16px;color:var(--muted)}
+.guide a.brand{display:inline-block}
+@media(min-width:700px){.guide{padding-top:40px}.guide section{padding:56px 0}}
